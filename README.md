@@ -15,8 +15,8 @@ Entwickelt und genutzt mit Minecraft 1.8.9. Inoffizielles Fanprojekt, nicht mit 
 
 ## Installation
 
-1. Das Addon bauen (siehe unten).
-2. Die `.jar` aus `build/` in den Ordner `addons` deiner LabyMod-Instanz kopieren:
+1. Die `.jar` aus dem [neuesten Release](https://github.com/Chaosmax109/Hypixel-Bedwars-Slumber-Overlay/releases/latest) herunterladen.
+2. Sie in den Ordner `addons` deiner LabyMod-Instanz kopieren:
    `%APPDATA%\LabyMod\instances\<Instanz>\addons`
 3. Minecraft neu starten. Das Addon erscheint in den LabyMod-Einstellungen als **SlumberOverlay**.
 4. Die gewünschten Widgets im Widget-Editor hinzufügen.
@@ -61,3 +61,7 @@ bash build.sh
 
 - Während einer Runde zeigt Hypixel den Kontostand meist nicht an. Dann zählt das Addon über den Chat und gleicht sich in der Lobby wieder ab.
 - Hypixel meldet Ausgaben nicht im Chat. Sie werden erst beim nächsten Abgleich sichtbar.
+
+## Lizenz
+
+[MIT](LICENSE)
