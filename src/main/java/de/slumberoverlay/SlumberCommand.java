@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.Locale;
 import net.labymod.api.client.chat.command.Command;
 
-/** /slumber [goal session|gesamt ZAHL|aus | alert session|gesamt | sync | set ZAHL | reset | debug] */
+/** /slumber [goal session|gesamt ZAHL|aus | goal bis KONTOSTAND | alert session|gesamt | sync | set ZAHL | reset | debug] */
 public class SlumberCommand extends Command {
     private static final String USAGE =
-            "/slumber [goal <session|gesamt> <Zahl|aus> | alert <session|gesamt> | sync | set <Zahl> | reset | debug]";
+            "/slumber [goal <session|gesamt> <Zahl|aus> | goal bis <Kontostand> | alert <session|gesamt> | sync | set <Zahl> | reset | debug]";
     private final SlumberAddon addon;
 
     SlumberCommand(SlumberAddon addon) {
@@ -57,6 +57,7 @@ public class SlumberCommand extends Command {
     private String goal(String which, String input) {
         long goal = Goals.parse(input);
         boolean session = which.equals("session");
+        if (which.equals("bis")) return goal > 0 ? addon.setSessionGoalUntil(goal) : USAGE;
         if (goal < 0 || !(session || isTotal(which))) return USAGE;
         return addon.setGoal(session, goal);
     }

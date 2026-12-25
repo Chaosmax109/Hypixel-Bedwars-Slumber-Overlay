@@ -20,6 +20,12 @@ public final class Goals {
         return s.matches("\\d{1,9}") ? Long.parseLong(s) * factor : -1;
     }
 
+    /**
+     * Session-Ziel, mit dem der Kontostand genau target erreicht. Schon Verdientes zaehlt mit,
+     * weil der Session-Fortschritt nicht bei 0 anfaengt.
+     */
+    public static long sessionGoalFor(long target, long total, long session) { return session + target - total; }
+
     public static int percent(long value, long goal) {
         return goal <= 0 ? 0 : (int) Math.max(0, Math.min(100, value * 100 / goal));
     }

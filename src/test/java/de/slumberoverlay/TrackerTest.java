@@ -50,10 +50,18 @@ public class TrackerTest {
         t.forgetObservation();
         eq(true, t.onObserved(Arrays.asList("768/10,000 Slumber Tickets"))); eq(768L, t.getTotal()); eq(sessionBefore, t.getSession());
         eq(false, t.onChat("\u00a77You earned \u00a7680 \u00a7eSlumber Tickets"));
+        // Rechner: 27.576 auf 30.000, ohne und mit schon verdienten Tickets
+        eq(2424L, Goals.sessionGoalFor(Goals.parse("30k"), 27576, 0));
+        TicketTracker calc = new TicketTracker(); calc.setTotal(27476);
+        calc.onChat("+100 Slumber Tickets");
+        long calcGoal = Goals.sessionGoalFor(30000, calc.getTotal(), calc.getSession()); eq(2524L, calcGoal);
+        calc.onChat("+2,424 Slumber Tickets"); eq(30000L, calc.getTotal()); eq(calcGoal, calc.getSession());
         // Tab-Vervollstaendigung
+        eq(Arrays.asList("bis"), Completions.complete(new String[]{"goal", "b"}));
+        eq(Arrays.asList("30k"), Completions.complete(new String[]{"goal", "bis", "3"}));
         eq(6, Completions.complete(new String[]{""}).size());
         eq(Arrays.asList("sync", "set"), Completions.complete(new String[]{"S"}));
-        eq(Arrays.asList("session", "gesamt"), Completions.complete(new String[]{"goal", ""}));
+        eq(Arrays.asList("session", "gesamt", "bis"), Completions.complete(new String[]{"goal", ""}));
         eq(Arrays.asList("gesamt"), Completions.complete(new String[]{"alert", "g"}));
         eq(Arrays.asList("50k"), Completions.complete(new String[]{"goal", "gesamt", "5"}));
         eq(Arrays.asList("aus"), Completions.complete(new String[]{"goal", "session", "a"}));

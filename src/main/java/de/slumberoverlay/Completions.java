@@ -17,8 +17,10 @@ public final class Completions {
         String sub = args[0].toLowerCase(Locale.ROOT);
         boolean goal = sub.equals("goal") || sub.equals("ziel");
         if (args.length == 1) return List.of("sync", "goal", "alert", "set", "reset", "debug");
-        if (args.length == 2 && (goal || sub.equals("alert"))) return List.of("session", "gesamt");
+        if (args.length == 2 && goal) return List.of("session", "gesamt", "bis");
+        if (args.length == 2 && sub.equals("alert")) return List.of("session", "gesamt");
         if (args.length == 3 && goal) {
+            if (args[1].equalsIgnoreCase("bis")) return List.of("30k", "50k", "75k", "100k");
             return args[1].equalsIgnoreCase("session")
                     ? List.of("500", "1000", "2500", "aus")
                     : List.of("25k", "50k", "100k", "aus");

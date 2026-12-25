@@ -12,6 +12,7 @@ Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 - **Widgets im Spiel:** Tickets, Session, Session-Ziel und Gesamtziel, einzeln verschiebbar
 - **Limit-Warnung:** Die Zahl wechselt die Farbe, wenn das Wallet fast oder ganz voll ist
 - **Ziele:** eins für die Session, eins für den Kontostand
+- **Ziel-Rechner:** Wunsch-Kontostand eingeben, das Addon rechnet das passende Session-Ziel aus (Befehl oder LabyMod-Menü)
 - **OBS-Overlay:** Ticket-Anzeige mit Fortschrittsbalken, Farben und Transparenz einstellbar
 - **OBS-Alerts:** kleiner Alert beim Session-Ziel, Vollbild-Alert beim Gesamtziel, mit wählbaren oder eigenen Tönen
 
@@ -45,6 +46,7 @@ Der Webserver ist nur vom eigenen PC aus erreichbar. Der Port steht in `settings
 | `/slumber` | Kontostand, Ziele und OBS-Adresse anzeigen |
 | `/slumber sync` | Kontostand mit Hypixel abgleichen |
 | `/slumber goal session 500` | Session-Ziel setzen (`aus` entfernt es) |
+| `/slumber goal bis 30k` | Session-Ziel so berechnen, dass am Ende 30.000 Tickets auf dem Konto sind |
 | `/slumber goal gesamt 50k` | Gesamtziel setzen (`aus` entfernt es) |
 | `/slumber alert session` / `gesamt` | Test-Alert an OBS senden |
 | `/slumber set <Zahl>` | Kontostand von Hand setzen |

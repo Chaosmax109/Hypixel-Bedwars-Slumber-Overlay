@@ -23,6 +23,9 @@ public class SlumberConfig extends AddonConfig {
     private final ConfigProperty<String> sessionGoal = new ConfigProperty<>("");
 
     @TextFieldSetting
+    private final ConfigProperty<String> sessionTarget = new ConfigProperty<>("");
+
+    @TextFieldSetting
     private final ConfigProperty<String> totalGoal = new ConfigProperty<>("");
 
     @SwitchSetting
@@ -80,6 +83,10 @@ public class SlumberConfig extends AddonConfig {
     @ButtonSetting
     public void syncBalance() { SlumberAddon.instance().syncFromMenu(); }
 
+    @MethodOrder(after = "sessionTarget")
+    @ButtonSetting
+    public void calculateSessionGoal() { SlumberAddon.instance().calculateSessionGoalFromMenu(); }
+
     @MethodOrder(after = "goalNotification")
     @ButtonSetting
     public void resetSession() { SlumberAddon.instance().resetSessionFromMenu(); }
@@ -98,6 +105,7 @@ public class SlumberConfig extends AddonConfig {
 
     @Override public ConfigProperty<Boolean> enabled() { return enabled; }
     public ConfigProperty<String> sessionGoal() { return sessionGoal; }
+    public ConfigProperty<String> sessionTarget() { return sessionTarget; }
     public ConfigProperty<String> totalGoal() { return totalGoal; }
     public ConfigProperty<Boolean> goalNotification() { return goalNotification; }
     public ConfigProperty<Boolean> showLimit() { return showLimit; }

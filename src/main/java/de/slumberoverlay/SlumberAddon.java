@@ -168,6 +168,22 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         return goal == 0 ? name + " entfernt." : name + ": " + Goals.format(goal) + " Tickets.";
     }
 
+    /** Rechnet das Session-Ziel so aus, dass am Ende der gewuenschte Kontostand erreicht ist. */
+    String setSessionGoalUntil(long target) {
+        long total = tracker.getTotal(), capacity = tracker.getCapacity();
+        if (total < 0) return "Dein Kontostand ist noch unbekannt. Nutze erst /slumber sync in der Bed-Wars-Lobby.";
+        if (target <= total) return "Du hast schon " + Goals.format(total) + " Tickets. Das Ziel muss hoeher sein.";
+        if (capacity > 0 && target > capacity) return "Dein Wallet fasst nur " + Goals.format(capacity) + " Tickets.";
+        setGoal(true, Goals.sessionGoalFor(target, total, tracker.getSession()));
+        return "Noch " + Goals.format(target - total) + " Tickets bis " + Goals.format(target)
+                + ". Session-Ziel: " + Goals.format(tracker.getSessionGoal()) + ".";
+    }
+
+    void calculateSessionGoalFromMenu() {
+        long target = Goals.parse(configuration().sessionTarget().get());
+        menuNotification(target > 0 ? setSessionGoalUntil(target) : "Trag zuerst deinen Wunsch-Kontostand ein, z. B. 30000 oder 30k.");
+    }
+
     String setTotal(long value) {
         tracker.setTotal(value);
         save();
