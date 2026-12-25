@@ -1,0 +1,214 @@
+package de.slumberoverlay;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import net.labymod.api.Constants;
+import net.labymod.api.addon.LabyAddon;
+import net.labymod.api.client.component.Component;
+import net.labymod.api.client.component.format.TextColor;
+import net.labymod.api.client.gui.icon.Icon;
+import net.labymod.api.models.addon.annotation.AddonMain;
+import net.labymod.api.notification.Notification;
+
+@AddonMain
+public class SlumberAddon extends LabyAddon<SlumberConfig> {
+    private static SlumberAddon instance;
+    private final TicketTracker tracker = new TicketTracker();
+    private final AlertQueue alerts = new AlertQueue();
+    private final Goals.Watcher sessionWatcher = new Goals.Watcher();
+    private final Goals.Watcher totalWatcher = new Goals.Watcher();
+    private GameReader reader;
+    private Store store;
+    private Icon icon;
+    private String serverInfo;
+    private File soundDir;
+    private boolean syncPending;
+
+    @Override protected void enable() {
+        instance = this;
+        registerSettingCategory();
+        icon = Icon.texture(resource("textures/icon.png"));
+        reader = new GameReader(labyAPI().minecraft());
+        File dir = Constants.Files.CONFIGS.resolve("slumberoverlay").toFile();
+        soundDir = new File(dir, "sounds");
+        if (!soundDir.isDirectory() && !soundDir.mkdirs()) logger().warn("Sound-Ordner fehlt: " + soundDir);
+        store = new Store(dir, labyAPI().minecraft().sessionAccessor().getSession().getUsername());
+        try {
+            store.load(tracker);
+        } catch (IOException | NumberFormatException e) {
+            logger().error("Gespeicherter Kontostand ist nicht lesbar", e);
+        }
+        save();
+        updateGoals();
+        try {
+            serverInfo = "http://127.0.0.1:" + new OverlayServer(this::overlayData, soundDir, store.loadPort()).getPort() + "/";
+            logger().info("OBS-Overlay: " + serverInfo);
+        } catch (IOException | IllegalArgumentException e) {
+            serverInfo = "nicht verfuegbar (" + e.getMessage() + ")";
+            logger().error("OBS-Overlay konnte nicht gestartet werden", e);
+        }
+        registerWidgets();
+        registerListener(new SlumberListener(this));
+        registerCommand(new SlumberCommand(this));
+    }
+
+    @Override protected Class<SlumberConfig> configurationClass() { return SlumberConfig.class; }
+
+    static SlumberAddon instance() { return instance; }
+    TicketTracker tracker() { return tracker; }
+    GameReader reader() { return reader; }
+    boolean active() { return configuration().enabled().get(); }
+
+    private void registerWidgets() {
+        widget("slumbertickets", "Slumber Tickets", this::ticketText, this::active);
+        widget("slumbersession", "Session", () -> "+" + Goals.format(tracker.getSession()), this::active);
+        widget("slumbersessiongoal", "Session-Ziel", () -> progress(tracker.getSession(), tracker.getSessionGoal()),
+                () -> active() && tracker.getSessionGoal() > 0);
+        widget("slumbertotalgoal", "Gesamtziel", () -> progress(tracker.getTotal(), tracker.getTotalGoal()),
+                () -> active() && tracker.getTotalGoal() > 0);
+    }
+
+    private void widget(String id, String label, Supplier<Object> value, BooleanSupplier visible) {
+        labyAPI().hudWidgetRegistry().register(new SlumberHudWidget(id, label, icon, value, visible));
+    }
+
+    private Object ticketText() {
+        long total = tracker.getTotal(), capacity = tracker.getCapacity();
+        String text = total < 0 ? "?" : Goals.format(total);
+        if (capacity > 0 && configuration().showLimit().get()) text += " / " + Goals.format(capacity);
+        Integer color = configuration().limitColor(total, capacity);
+        // Laby faerbt nur den aeusseren Text um, deshalb steckt die eigene Farbe im inneren
+        return color == null ? text : Component.empty().append(Component.text(text, TextColor.color(color)));
+    }
+
+    private static String progress(long value, long goal) {
+        if (goal <= 0) return "-";
+        return (value < 0 ? "?" : Goals.format(value)) + " / " + Goals.format(goal) + " (" + Goals.percent(value, goal) + "%)";
+    }
+
+    void updateGoals() {
+        tracker.setGoals(Math.max(0, Goals.parse(configuration().sessionGoal().get())),
+                Math.max(0, Goals.parse(configuration().totalGoal().get())));
+        if (sessionWatcher.check(tracker.getSession(), tracker.getSessionGoal())) {
+            notifyReached(true, tracker.getSessionGoal());
+        }
+        if (totalWatcher.check(tracker.getTotal(), tracker.getTotalGoal())) {
+            notifyReached(false, tracker.getTotalGoal());
+        }
+    }
+
+    private String overlayData() {
+        return OverlayStyle.response(tracker, configuration().overlayStyle(), alerts,
+                configuration().alertSettings(), addonInfo().getVersion());
+    }
+
+    private void notifyReached(boolean session, long goal) {
+        if (configuration().obsAlerts().get()) alerts.push(session, goal);
+        if (!configuration().goalNotification().get()) return;
+        Notification.builder()
+                .title(Component.text(session ? "Session-Ziel erreicht!" : "Gesamtziel erreicht!"))
+                .text(Component.text(Goals.format(goal) + " Slumber Tickets"))
+                .icon(icon)
+                .duration(8000)
+                .buildAndPush();
+    }
+
+    /** Uebernimmt den Stand, den Hypixel gerade anzeigt. Laeuft regelmaessig und nach jedem Join neu. */
+    boolean readBalance() {
+        if (!tracker.onObserved(reader.balanceLines())) return false;
+        save();
+        if (syncPending) {
+            syncPending = false;
+            displayMessage("\u00a7e[Slumber] \u00a7f" + syncedText());
+        }
+        return true;
+    }
+
+    private String syncedText() {
+        return "Kontostand abgeglichen: " + Goals.format(tracker.getTotal()) + " Tickets (Quelle: " + reader.source() + ").";
+    }
+
+    /** Abgleich auf Wunsch. Zeigt Hypixel hier nichts an, wird er beim naechsten Mal nachgeholt. */
+    String sync() {
+        tracker.forgetObservation();
+        syncPending = false;
+        if (labyAPI().minecraft().isIngame() && readBalance()) return syncedText();
+        syncPending = true;
+        return "Hier zeigt Hypixel keinen Kontostand an. Er wird uebernommen, sobald du in der Bed-Wars-Lobby bist.";
+    }
+
+    void syncFromMenu() { menuNotification(sync()); }
+
+    void save() {
+        try {
+            store.save(tracker);
+        } catch (IOException e) {
+            logger().error("Slumber Tickets konnten nicht gespeichert werden", e);
+        }
+    }
+
+    String status() {
+        String total = tracker.getTotal() < 0 ? "unbekannt (/slumber set <Zahl>)" : Goals.format(tracker.getTotal());
+        return "Tickets: " + total + goalText(tracker.getTotalGoal())
+                + ", Session: +" + Goals.format(tracker.getSession()) + goalText(tracker.getSessionGoal())
+                + ". OBS: " + serverInfo;
+    }
+
+    private static String goalText(long goal) { return goal > 0 ? " (Ziel " + Goals.format(goal) + ")" : ""; }
+
+    String setGoal(boolean session, long goal) {
+        (session ? configuration().sessionGoal() : configuration().totalGoal()).set(goal == 0 ? "" : Long.toString(goal));
+        saveConfiguration();
+        updateGoals();
+        String name = session ? "Session-Ziel" : "Gesamtziel";
+        return goal == 0 ? name + " entfernt." : name + ": " + Goals.format(goal) + " Tickets.";
+    }
+
+    String setTotal(long value) {
+        tracker.setTotal(value);
+        save();
+        return "Kontostand auf " + Goals.format(value) + " gesetzt.";
+    }
+
+    String testAlert(boolean session) {
+        long goal = session ? tracker.getSessionGoal() : tracker.getTotalGoal();
+        alerts.push(session, goal > 0 ? goal : session ? 500 : 50000);
+        return "Test-Alert an OBS gesendet (Quelle: " + serverInfo + "alerts).";
+    }
+
+    String resetSession() {
+        tracker.resetSession();
+        sessionWatcher.reset();
+        return "Session-Zaehler zurueckgesetzt.";
+    }
+
+    void resetSessionFromMenu() {
+        resetSession();
+        menuNotification("Session auf 0 zurueckgesetzt.");
+    }
+
+    private void menuNotification(String text) {
+        Notification.builder().title(Component.text("SlumberOverlay")).text(Component.text(text)).icon(icon).buildAndPush();
+    }
+
+    void openSoundFolder() { labyAPI().minecraft().chatExecutor().openFile(soundDir.getAbsolutePath()); }
+
+    String writeDebug() {
+        List<String> out = new ArrayList<>();
+        out.add("== Scoreboard");
+        out.addAll(reader.sidebar());
+        for (List<String> tooltip : reader.inventoryTooltips(false)) {
+            out.add("== Item");
+            out.addAll(tooltip);
+        }
+        try {
+            return "Gespeichert: " + store.writeDebug(out).getAbsolutePath();
+        } catch (IOException e) {
+            return "Fehler: " + e.getMessage();
+        }
+    }
+}

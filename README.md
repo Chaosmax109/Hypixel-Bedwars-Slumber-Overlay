@@ -1,1 +1,63 @@
-# Hypixel-Bedwars-Slumber-Overlay
+# Hypixel Bedwars Slumber Overlay
+
+Ein Addon für [LabyMod 4](https://www.labymod.net), das deine **Slumber Tickets** aus Hypixel Bed Wars im Spiel und in OBS anzeigt, mit Zielen und Stream-Alerts.
+
+Entwickelt und genutzt mit Minecraft 1.8.9. Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
+
+## Funktionen
+
+- **Kontostand:** liest den Stand vom Scoreboard oder Slumber Wallet und zählt Einnahmen über den Chat mit
+- **Widgets im Spiel:** Tickets, Session, Session-Ziel und Gesamtziel, einzeln verschiebbar
+- **Limit-Warnung:** Die Zahl wechselt die Farbe, wenn das Wallet fast oder ganz voll ist
+- **Ziele:** eins für die Session, eins für den Kontostand
+- **OBS-Overlay:** Ticket-Anzeige mit Fortschrittsbalken, Farben und Transparenz einstellbar
+- **OBS-Alerts:** kleiner Alert beim Session-Ziel, Vollbild-Alert beim Gesamtziel, mit wählbaren oder eigenen Tönen
+
+## Installation
+
+1. Das Addon bauen (siehe unten).
+2. Die `.jar` aus `build/` in den Ordner `addons` deiner LabyMod-Instanz kopieren:
+   `%APPDATA%\LabyMod\instances\<Instanz>\addons`
+3. Minecraft neu starten. Das Addon erscheint in den LabyMod-Einstellungen als **SlumberOverlay**.
+4. Die gewünschten Widgets im Widget-Editor hinzufügen.
+
+## OBS einrichten
+
+Zwei **Browser**-Quellen anlegen, während das Spiel läuft:
+
+| Quelle | URL | Größe |
+|---|---|---|
+| Ticket-Anzeige | `http://127.0.0.1:8977/` | etwa 400 × 230 |
+| Alerts | `http://127.0.0.1:8977/alerts` | volle Auflösung, z. B. 1920 × 1080 |
+
+- Teile der Ticket-Anzeige ausblenden: `?nocap` (Limit), `?nosession` (Session), `?nogoals` (Ziele). Kombinierbar mit `&`.
+- Alerts zum Platzieren dauerhaft abspielen: `/alerts?demo=session` oder `/alerts?demo=gesamt`.
+- Eigene Töne: `session.mp3` und `gesamt.mp3` (auch `.ogg` oder `.wav`) in den Sound-Ordner legen und in den Einstellungen „Eigene Datei“ wählen.
+
+Der Webserver ist nur vom eigenen PC aus erreichbar. Der Port steht in `settings.properties` im Konfigurationsordner des Addons.
+
+## Befehle
+
+| Befehl | Wirkung |
+|---|---|
+| `/slumber` | Kontostand, Ziele und OBS-Adresse anzeigen |
+| `/slumber sync` | Kontostand mit Hypixel abgleichen |
+| `/slumber goal session 500` | Session-Ziel setzen (`aus` entfernt es) |
+| `/slumber goal gesamt 50k` | Gesamtziel setzen (`aus` entfernt es) |
+| `/slumber alert session` / `gesamt` | Test-Alert an OBS senden |
+| `/slumber set <Zahl>` | Kontostand von Hand setzen |
+| `/slumber reset` | Session-Zähler zurücksetzen |
+| `/slumber debug` | Scoreboard und Item-Texte in eine Datei schreiben |
+
+## Bauen
+
+Voraussetzungen: Windows, Git Bash und ein installiertes LabyMod 4 (Snapshot). Das Skript nutzt das Java 21 und die API, die LabyMod mitbringt, und führt danach die Tests aus.
+
+```bash
+bash build.sh
+```
+
+## Gut zu wissen
+
+- Während einer Runde zeigt Hypixel den Kontostand meist nicht an. Dann zählt das Addon über den Chat und gleicht sich in der Lobby wieder ab.
+- Hypixel meldet Ausgaben nicht im Chat. Sie werden erst beim nächsten Abgleich sichtbar.

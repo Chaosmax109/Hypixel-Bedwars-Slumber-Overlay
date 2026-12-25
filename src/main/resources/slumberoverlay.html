@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Slumber Tickets</title>
+<style>
+  :root { --bg: rgba(18,20,38,.8); --text: #c9cbe0; --number: #ffd75e; --session: #7fe39a; --total: #ffd75e; }
+  body { margin: 0; padding: 12px; background: transparent; color: #fff; font-family: "Segoe UI", sans-serif; }
+  #box { display: inline-block; padding: 12px 20px; border-radius: 10px; background: var(--bg); }
+  #label { font-size: 16px; color: var(--text); }
+  #total { font-size: 44px; font-weight: 700; line-height: 1.15; color: var(--number); font-variant-numeric: tabular-nums; }
+  #capacity { font-size: 20px; font-weight: 400; color: var(--text); }
+  #session { font-size: 16px; color: var(--session); }
+  .goal { margin-top: 8px; font-size: 14px; color: var(--text); }
+  .goal[hidden] { display: none; }
+  .bar { height: 8px; margin-top: 3px; border-radius: 4px; background: rgba(255,255,255,.16); overflow: hidden; }
+  .fill { height: 100%; width: 0; border-radius: 4px; background: var(--session); transition: width .5s; }
+  #totalGoal .fill { background: var(--total); }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="label">Slumber Tickets</div>
+  <div id="total"><span id="value">?</span><span id="capacity"></span></div>
+  <div id="session"></div>
+  <div class="goal" id="sessionGoal" hidden><span></span><div class="bar"><div class="fill"></div></div></div>
+  <div class="goal" id="totalGoal" hidden><span></span><div class="bar"><div class="fill"></div></div></div>
+</div>
+<script>
+  // ?nocap blendet das Limit aus, ?nosession die Session-Zeile, ?nogoals die Ziele
+  const q = new URLSearchParams(location.search);
+  const fmt = n => n.toLocaleString('de-DE');
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  function goal(id, label, value, target) {
+    const el = document.getElementById(id);
+    el.hidden = !(target > 0) || value < 0 || q.has("nogoals");
+    const pct = target > 0 ? Math.max(0, Math.min(100, Math.floor(value * 100 / target))) : 0;
+    el.querySelector("span").textContent = pct >= 100 ? label + " erreicht!" : `${label}: ${fmt(value)} / ${fmt(target)} (${pct} %)`;
+    el.querySelector(".fill").style.width = pct + "%";
+  }
+  let version;
+  async function update() {
+    try {
+      const r = await (await fetch("/data")).json();
+      if (version && version !== r.version) return location.reload();
+      version = r.version;
+      for (const [k, v] of Object.entries(r.style)) document.documentElement.style.setProperty("--" + k, v);
+      const d = r.tickets;
+      set('value', d.total < 0 ? '?' : fmt(d.total));
+      set('capacity', d.capacity > 0 && !q.has('nocap') ? ' / ' + fmt(d.capacity) : '');
+      set('session', q.has('nosession') ? '' : '+' + fmt(d.session) + ' diese Session');
+      goal("sessionGoal", "Session-Ziel", d.session, d.sessionGoal);
+      goal("totalGoal", "Gesamtziel", d.total, d.totalGoal);
+    } catch (e) { /* Spiel geschlossen: letzten Wert stehen lassen */ }
+  }
+  update();
+  setInterval(update, 1000);
+</script>
+</body>
+</html>
