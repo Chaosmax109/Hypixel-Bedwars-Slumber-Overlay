@@ -2,7 +2,9 @@
 
 Ein Addon für [LabyMod 4](https://www.labymod.net), das deine **Slumber Tickets** aus Hypixel Bed Wars im Spiel und in OBS anzeigt, mit Zielen und Stream-Alerts.
 
-Entwickelt und genutzt mit Minecraft 1.8.9. Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
+**Getestete Versionen:** 1.8.9, 26.2
+
+Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 
 ## Funktionen
 
@@ -48,6 +50,8 @@ Der Webserver ist nur vom eigenen PC aus erreichbar. Der Port steht in `settings
 | `/slumber set <Zahl>` | Kontostand von Hand setzen |
 | `/slumber reset` | Session-Zähler zurücksetzen |
 | `/slumber debug` | Scoreboard und Item-Texte in eine Datei schreiben |
+
+In neueren Minecraft-Versionen schlägt die Tab-Taste die passenden Befehle und Werte vor (ab Addon-Version 2.5.0).
 
 ## Bauen
 

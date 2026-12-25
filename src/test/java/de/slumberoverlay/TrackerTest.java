@@ -50,6 +50,15 @@ public class TrackerTest {
         t.forgetObservation();
         eq(true, t.onObserved(Arrays.asList("768/10,000 Slumber Tickets"))); eq(768L, t.getTotal()); eq(sessionBefore, t.getSession());
         eq(false, t.onChat("\u00a77You earned \u00a7680 \u00a7eSlumber Tickets"));
+        // Tab-Vervollstaendigung
+        eq(6, Completions.complete(new String[]{""}).size());
+        eq(Arrays.asList("sync", "set"), Completions.complete(new String[]{"S"}));
+        eq(Arrays.asList("session", "gesamt"), Completions.complete(new String[]{"goal", ""}));
+        eq(Arrays.asList("gesamt"), Completions.complete(new String[]{"alert", "g"}));
+        eq(Arrays.asList("50k"), Completions.complete(new String[]{"goal", "gesamt", "5"}));
+        eq(Arrays.asList("aus"), Completions.complete(new String[]{"goal", "session", "a"}));
+        eq(0, Completions.complete(new String[]{"set", ""}).size()); eq(0, Completions.complete(new String[]{"goal", "session", "500", ""}).size());
+        eq(0, Completions.complete(new String[]{"xyz"}).size());
         // Speichern und Laden
         File dir = Files.createTempDirectory("slumber").toFile();
         Store s = new Store(dir, "Test_1"); s.save(t);

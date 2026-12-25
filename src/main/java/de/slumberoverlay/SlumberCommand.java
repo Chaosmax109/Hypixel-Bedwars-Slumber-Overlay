@@ -1,5 +1,6 @@
 package de.slumberoverlay;
 
+import java.util.List;
 import java.util.Locale;
 import net.labymod.api.client.chat.command.Command;
 
@@ -18,6 +19,8 @@ public class SlumberCommand extends Command {
         displayMessage("\u00a7e[Slumber] \u00a7f" + answer(args));
         return true;
     }
+
+    @Override public List<String> complete(String[] args) { return Completions.complete(args); }
 
     private String answer(String[] args) {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
