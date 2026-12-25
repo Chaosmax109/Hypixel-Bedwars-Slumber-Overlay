@@ -22,6 +22,8 @@ public class TicketTracker {
     private long session = 0;
     private long sessionGoal = 0; // 0 = kein Ziel
     private long totalGoal = 0;
+    private long balanceTarget = 0; // Wunschstand des Rechners, 0 = keiner
+    private long calculatedGoal = 0; // daraus berechnetes Session-Ziel
     private String lastObservation = "";
 
     /** @return true, wenn sich etwas geaendert hat */
@@ -83,6 +85,13 @@ public class TicketTracker {
     }
     public synchronized long getSessionGoal() { return sessionGoal; }
     public synchronized long getTotalGoal() { return totalGoal; }
+
+    public synchronized void setBalanceTarget(long target, long goal) {
+        balanceTarget = target;
+        calculatedGoal = goal;
+    }
+    public synchronized long getBalanceTarget() { return balanceTarget; }
+    public synchronized long getCalculatedGoal() { return calculatedGoal; }
 
     public synchronized String toJson() {
         return "{\"total\":" + total + ",\"capacity\":" + capacity + ",\"session\":" + session

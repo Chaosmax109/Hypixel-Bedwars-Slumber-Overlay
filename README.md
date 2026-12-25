@@ -9,10 +9,10 @@ Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 ## Funktionen
 
 - **Kontostand:** liest den Stand vom Scoreboard oder Slumber Wallet und zählt Einnahmen über den Chat mit
-- **Widgets im Spiel:** Tickets, Session, Session-Ziel und Gesamtziel, einzeln verschiebbar
+- **Widgets im Spiel:** Tickets, Session, Session-Ziel, Gesamtziel, Session-Spiele, Session-Siege und Session-Niederlagen, einzeln verschiebbar
 - **Limit-Warnung:** Die Zahl wechselt die Farbe, wenn das Wallet fast oder ganz voll ist
 - **Ziele:** eins für die Session, eins für den Kontostand
-- **Ziel-Rechner:** Wunsch-Kontostand eingeben, das Addon rechnet das passende Session-Ziel aus (Befehl oder LabyMod-Menü)
+- **Ziel-Rechner:** Wunsch-Kontostand eingeben, das Addon rechnet das passende Session-Ziel aus (Befehl oder LabyMod-Menü). Bei jedem Abgleich rechnet er neu
 - **OBS-Overlay:** Ticket-Anzeige mit Fortschrittsbalken, Farben und Transparenz einstellbar
 - **OBS-Alerts:** kleiner Alert beim Session-Ziel, Vollbild-Alert beim Gesamtziel, mit wählbaren oder eigenen Tönen
 
@@ -67,6 +67,7 @@ bash build.sh
 
 - Während einer Runde zeigt Hypixel den Kontostand meist nicht an. Dann zählt das Addon über den Chat und gleicht sich in der Lobby wieder ab.
 - Hypixel meldet Ausgaben nicht im Chat. Sie werden erst beim nächsten Abgleich sichtbar.
+- Session-Spiele zählen nur Bed-Wars-Runden seit dem Spielstart oder dem letzten `/slumber reset`. Wer eine Runde lebend verlässt, bekommt die Niederlage erst beim Start der nächsten Runde, weil `/rejoin` noch möglich ist.
 
 ## Lizenz
 

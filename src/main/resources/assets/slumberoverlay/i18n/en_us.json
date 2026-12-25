@@ -4,7 +4,7 @@
 "syncBalance":{"name":"Sync balance","description":"Takes over your current balance from Hypixel. Also happens on every join.","text":"Sync"},
 "sessionGoal":{"name":"Session goal","description":"Tickets to earn this session, e.g. 500 or 5k. Empty = no goal."},
 "sessionTarget":{"name":"Calculator: desired balance","description":"How many tickets you want to have after this session, e.g. 30000 or 30k. Then click Calculate."},
-"calculateSessionGoal":{"name":"Calculate session goal","description":"Sets the session goal to the tickets missing until the desired balance.","text":"Calculate"},
+"calculateSessionGoal":{"name":"Calculate session goal","description":"Sets the session goal to the tickets missing until the desired balance. Recalculated on every sync until you change the session goal yourself.","text":"Calculate"},
 "totalGoal":{"name":"Total goal","description":"Balance you want to reach, e.g. 50000 or 50k. Empty = no goal."},
 "goalNotification":{"name":"Notify when a goal is reached"},
 "showLimit":{"name":"Show limit","description":"Off = only the current amount, without / 100,000"},
@@ -26,4 +26,4 @@
 "obsNumber":{"name":"Ticket number color"},
 "obsSession":{"name":"Session color (text and bar)"},
 "obsTotal":{"name":"Total goal bar color"}},
-"hudWidget":{"slumbertickets":{"name":"Slumber Tickets"},"slumbersession":{"name":"Slumber Session"},"slumbersessiongoal":{"name":"Slumber session goal"},"slumbertotalgoal":{"name":"Slumber total goal"}}}}
+"hudWidget":{"slumbertickets":{"name":"Slumber Tickets"},"slumbersession":{"name":"Slumber Session"},"slumbersessiongoal":{"name":"Slumber session goal"},"slumbertotalgoal":{"name":"Slumber total goal"},"slumbergames":{"name":"Slumber session games"},"slumberwins":{"name":"Slumber session wins"},"slumberlosses":{"name":"Slumber session losses"}}}}

@@ -17,18 +17,26 @@ public class SlumberListener {
 
     @Subscribe
     public void onChat(ChatReceiveEvent event) {
+        if (!addon.active()) return;
         // Originaltext, damit andere Addons die Zaehlung nicht beeinflussen
-        if (addon.active() && addon.tracker().onChat(event.chatMessage().getOriginalPlainText())) addon.save();
+        String text = event.chatMessage().getOriginalPlainText();
+        addon.games().onChat(text);
+        if (addon.tracker().onChat(text)) addon.save();
     }
 
     @Subscribe
-    public void onWorldLoad(WorldLoadEvent event) { addon.tracker().forgetObservation(); }
+    public void onWorldLoad(WorldLoadEvent event) { worldChanged(); }
 
     @Subscribe
-    public void onServerJoin(ServerJoinEvent event) { addon.tracker().forgetObservation(); }
+    public void onServerJoin(ServerJoinEvent event) { worldChanged(); }
 
     @Subscribe
-    public void onLobbySwitch(SubServerSwitchEvent event) { addon.tracker().forgetObservation(); }
+    public void onLobbySwitch(SubServerSwitchEvent event) { worldChanged(); }
+
+    private void worldChanged() {
+        addon.tracker().forgetObservation();
+        addon.games().onWorldChange();
+    }
 
     @Subscribe
     public void onTick(GameTickEvent event) {

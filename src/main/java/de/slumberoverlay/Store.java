@@ -32,12 +32,16 @@ public class Store {
         Properties p = read(accountFile);
         t.setTotal(Long.parseLong(p.getProperty("total", "-1")));
         t.setCapacity(Long.parseLong(p.getProperty("capacity", "-1")));
+        t.setBalanceTarget(Long.parseLong(p.getProperty("balanceTarget", "0")),
+                Long.parseLong(p.getProperty("calculatedGoal", "0")));
     }
 
     public void save(TicketTracker t) throws IOException {
         Properties p = new Properties();
         p.setProperty("total", Long.toString(t.getTotal()));
         p.setProperty("capacity", Long.toString(t.getCapacity()));
+        p.setProperty("balanceTarget", Long.toString(t.getBalanceTarget()));
+        p.setProperty("calculatedGoal", Long.toString(t.getCalculatedGoal()));
         write(accountFile, p);
         String text = t.getTotal() < 0 ? "?" : String.format(Locale.GERMANY, "%,d", t.getTotal());
         Files.write(new File(dir, "tickets.txt").toPath(), text.getBytes(StandardCharsets.UTF_8));

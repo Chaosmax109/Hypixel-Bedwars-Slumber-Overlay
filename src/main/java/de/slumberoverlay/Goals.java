@@ -26,6 +26,14 @@ public final class Goals {
      */
     public static long sessionGoalFor(long target, long total, long session) { return session + target - total; }
 
+    /**
+     * Neues Session-Ziel zum gemerkten Wunschstand. 0, wenn der Stand schon vor der Session erreicht war,
+     * -1, wenn der Kontostand unbekannt ist.
+     */
+    public static long recalculate(long target, long total, long session) {
+        return total < 0 ? -1 : Math.max(0, sessionGoalFor(target, total, session));
+    }
+
     public static int percent(long value, long goal) {
         return goal <= 0 ? 0 : (int) Math.max(0, Math.min(100, value * 100 / goal));
     }

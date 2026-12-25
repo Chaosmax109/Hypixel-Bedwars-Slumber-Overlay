@@ -18,6 +18,7 @@ import net.labymod.api.notification.Notification;
 public class SlumberAddon extends LabyAddon<SlumberConfig> {
     private static SlumberAddon instance;
     private final TicketTracker tracker = new TicketTracker();
+    private final GameTracker games = new GameTracker();
     private final AlertQueue alerts = new AlertQueue();
     private final Goals.Watcher sessionWatcher = new Goals.Watcher();
     private final Goals.Watcher totalWatcher = new Goals.Watcher();
@@ -60,6 +61,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
 
     static SlumberAddon instance() { return instance; }
     TicketTracker tracker() { return tracker; }
+    GameTracker games() { return games; }
     GameReader reader() { return reader; }
     boolean active() { return configuration().enabled().get(); }
 
@@ -70,6 +72,9 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
                 () -> active() && tracker.getSessionGoal() > 0);
         widget("slumbertotalgoal", "Gesamtziel", () -> progress(tracker.getTotal(), tracker.getTotalGoal()),
                 () -> active() && tracker.getTotalGoal() > 0);
+        widget("slumbergames", "Spiele", games::getPlayed, this::active);
+        widget("slumberwins", "Siege", games::getWon, this::active);
+        widget("slumberlosses", "Niederlagen", games::getLost, this::active);
     }
 
     private void widget(String id, String label, Supplier<Object> value, BooleanSupplier visible) {
@@ -91,7 +96,12 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     }
 
     void updateGoals() {
-        tracker.setGoals(Math.max(0, Goals.parse(configuration().sessionGoal().get())),
+        long sessionGoal = Math.max(0, Goals.parse(configuration().sessionGoal().get()));
+        if (tracker.getBalanceTarget() > 0 && sessionGoal != tracker.getCalculatedGoal()) {
+            tracker.setBalanceTarget(0, 0); // Ziel von Hand geaendert, Rechner nicht mehr zustaendig
+            save();
+        }
+        tracker.setGoals(sessionGoal,
                 Math.max(0, Goals.parse(configuration().totalGoal().get())));
         if (sessionWatcher.check(tracker.getSession(), tracker.getSessionGoal())) {
             notifyReached(true, tracker.getSessionGoal());
@@ -120,6 +130,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     /** Uebernimmt den Stand, den Hypixel gerade anzeigt. Laeuft regelmaessig und nach jedem Join neu. */
     boolean readBalance() {
         if (!tracker.onObserved(reader.balanceLines())) return false;
+        recalculateGoal();
         save();
         if (syncPending) {
             syncPending = false;
@@ -129,7 +140,32 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     }
 
     private String syncedText() {
-        return "Kontostand abgeglichen: " + Goals.format(tracker.getTotal()) + " Tickets (Quelle: " + reader.source() + ").";
+        String text = "Kontostand abgeglichen: " + Goals.format(tracker.getTotal()) + " Tickets (Quelle: " + reader.source() + ").";
+        if (tracker.getBalanceTarget() <= 0) return text;
+        long missing = tracker.getBalanceTarget() - tracker.getTotal();
+        return text + (missing > 0
+                ? " Noch " + Goals.format(missing) + " bis " + Goals.format(tracker.getBalanceTarget())
+                        + ", Session-Ziel: " + Goals.format(tracker.getSessionGoal()) + "."
+                : " Wunschstand " + Goals.format(tracker.getBalanceTarget()) + " ist erreicht.");
+    }
+
+    /** Passt das berechnete Session-Ziel an, wenn sich der Kontostand anders als durch Verdienen geaendert hat. */
+    private void recalculateGoal() {
+        updateGoals(); // zuerst pruefen, ob das Ziel inzwischen von Hand geaendert wurde
+        long target = tracker.getBalanceTarget();
+        if (target <= 0) return;
+        long goal = Goals.recalculate(target, tracker.getTotal(), tracker.getSession());
+        if (goal < 0 || goal == tracker.getCalculatedGoal()) return;
+        boolean wasOpen = tracker.getSession() < tracker.getCalculatedGoal();
+        applyCalculatedGoal(target, goal);
+        // Der Abgleich kann Tickets finden, die nicht im Chat standen. Der Watcher meldet geaenderte Ziele nicht.
+        if (wasOpen && goal > 0 && tracker.getSession() >= goal) notifyReached(true, goal);
+    }
+
+    private void applyCalculatedGoal(long target, long goal) {
+        setGoal(true, goal); // vergisst den bisherigen Wunschstand
+        tracker.setBalanceTarget(target, goal);
+        save();
     }
 
     /** Abgleich auf Wunsch. Zeigt Hypixel hier nichts an, wird er beim naechsten Mal nachgeholt. */
@@ -155,15 +191,18 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         String total = tracker.getTotal() < 0 ? "unbekannt (/slumber set <Zahl>)" : Goals.format(tracker.getTotal());
         return "Tickets: " + total + goalText(tracker.getTotalGoal())
                 + ", Session: +" + Goals.format(tracker.getSession()) + goalText(tracker.getSessionGoal())
+                + ", Spiele: " + games.getPlayed() + " (" + games.getWon() + " Siege, " + games.getLost() + " Niederlagen)"
                 + ". OBS: " + serverInfo;
     }
 
     private static String goalText(long goal) { return goal > 0 ? " (Ziel " + Goals.format(goal) + ")" : ""; }
 
     String setGoal(boolean session, long goal) {
+        if (session) tracker.setBalanceTarget(0, 0);
         (session ? configuration().sessionGoal() : configuration().totalGoal()).set(goal == 0 ? "" : Long.toString(goal));
         saveConfiguration();
         updateGoals();
+        save();
         String name = session ? "Session-Ziel" : "Gesamtziel";
         return goal == 0 ? name + " entfernt." : name + ": " + Goals.format(goal) + " Tickets.";
     }
@@ -174,7 +213,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         if (total < 0) return "Dein Kontostand ist noch unbekannt. Nutze erst /slumber sync in der Bed-Wars-Lobby.";
         if (target <= total) return "Du hast schon " + Goals.format(total) + " Tickets. Das Ziel muss hoeher sein.";
         if (capacity > 0 && target > capacity) return "Dein Wallet fasst nur " + Goals.format(capacity) + " Tickets.";
-        setGoal(true, Goals.sessionGoalFor(target, total, tracker.getSession()));
+        applyCalculatedGoal(target, Goals.sessionGoalFor(target, total, tracker.getSession()));
         return "Noch " + Goals.format(target - total) + " Tickets bis " + Goals.format(target)
                 + ". Session-Ziel: " + Goals.format(tracker.getSessionGoal()) + ".";
     }
@@ -186,6 +225,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
 
     String setTotal(long value) {
         tracker.setTotal(value);
+        recalculateGoal();
         save();
         return "Kontostand auf " + Goals.format(value) + " gesetzt.";
     }
@@ -199,6 +239,8 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     String resetSession() {
         tracker.resetSession();
         sessionWatcher.reset();
+        games.reset();
+        recalculateGoal();
         return "Session-Zaehler zurueckgesetzt.";
     }
 

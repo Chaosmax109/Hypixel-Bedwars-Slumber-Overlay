@@ -4,7 +4,7 @@
 "syncBalance":{"name":"Kontostand abgleichen","description":"Übernimmt deinen aktuellen Stand von Hypixel. Passiert auch bei jedem Join automatisch.","text":"Abgleichen"},
 "sessionGoal":{"name":"Session-Ziel","description":"Tickets, die du in dieser Session verdienen willst, z. B. 500 oder 5k. Leer = kein Ziel."},
 "sessionTarget":{"name":"Rechner: Wunsch-Kontostand","description":"Wie viele Tickets du nach dieser Session haben willst, z. B. 30000 oder 30k. Danach auf Berechnen klicken."},
-"calculateSessionGoal":{"name":"Session-Ziel berechnen","description":"Setzt das Session-Ziel auf die Tickets, die bis zum Wunsch-Kontostand fehlen.","text":"Berechnen"},
+"calculateSessionGoal":{"name":"Session-Ziel berechnen","description":"Setzt das Session-Ziel auf die Tickets, die bis zum Wunsch-Kontostand fehlen. Rechnet bei jedem Abgleich neu, bis du das Session-Ziel selbst änderst.","text":"Berechnen"},
 "totalGoal":{"name":"Gesamtziel","description":"Kontostand, den du erreichen willst, z. B. 50000 oder 50k. Leer = kein Ziel."},
 "goalNotification":{"name":"Meldung bei erreichtem Ziel"},
 "showLimit":{"name":"Limit anzeigen","description":"Aus = nur die aktuelle Anzahl, ohne / 100.000"},
@@ -26,4 +26,4 @@
 "obsNumber":{"name":"Farbe der Ticket-Zahl"},
 "obsSession":{"name":"Farbe Session (Text und Balken)"},
 "obsTotal":{"name":"Farbe Gesamtziel-Balken"}},
-"hudWidget":{"slumbertickets":{"name":"Slumber Tickets"},"slumbersession":{"name":"Slumber Session"},"slumbersessiongoal":{"name":"Slumber Session-Ziel"},"slumbertotalgoal":{"name":"Slumber Gesamtziel"}}}}
+"hudWidget":{"slumbertickets":{"name":"Slumber Tickets"},"slumbersession":{"name":"Slumber Session"},"slumbersessiongoal":{"name":"Slumber Session-Ziel"},"slumbertotalgoal":{"name":"Slumber Gesamtziel"},"slumbergames":{"name":"Slumber Session-Spiele"},"slumberwins":{"name":"Slumber Session-Siege"},"slumberlosses":{"name":"Slumber Session-Niederlagen"}}}}

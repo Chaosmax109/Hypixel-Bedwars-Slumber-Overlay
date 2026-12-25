@@ -56,6 +56,13 @@ public class TrackerTest {
         calc.onChat("+100 Slumber Tickets");
         long calcGoal = Goals.sessionGoalFor(30000, calc.getTotal(), calc.getSession()); eq(2524L, calcGoal);
         calc.onChat("+2,424 Slumber Tickets"); eq(30000L, calc.getTotal()); eq(calcGoal, calc.getSession());
+        // Neu rechnen: Ausgabe von 1000, neue Session, schon erreicht, unbekannt; Verdienen aendert nichts
+        eq(3524L, Goals.recalculate(30000, 26576, 100)); eq(2424L, Goals.recalculate(30000, 27576, 0));
+        eq(2524L, Goals.recalculate(30000, 28576, 1100)); eq(0L, Goals.recalculate(30000, 31000, 0)); eq(-1L, Goals.recalculate(30000, -1, 0));
+        Store calcStore = new Store(Files.createTempDirectory("slumbercalc").toFile(), "x");
+        calc.setBalanceTarget(30000, 2524); calcStore.save(calc);
+        TicketTracker calcLoaded = new TicketTracker(); calcStore.load(calcLoaded);
+        eq(30000L, calcLoaded.getBalanceTarget()); eq(2524L, calcLoaded.getCalculatedGoal());
         // Tab-Vervollstaendigung
         eq(Arrays.asList("bis"), Completions.complete(new String[]{"goal", "b"}));
         eq(Arrays.asList("30k"), Completions.complete(new String[]{"goal", "bis", "3"}));
