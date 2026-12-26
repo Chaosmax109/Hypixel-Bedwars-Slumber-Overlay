@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.labymod.api.Constants;
@@ -28,6 +29,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     private HotelMarkers markers;
     private boolean glowRegistered;
     private String boon = "";
+    private boolean minionFilled = true; // unbekannt gilt als voll, das Menue oder Einsammeln korrigiert es
     private GameReader reader;
     private Store store;
     private Icon icon;
@@ -48,7 +50,9 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         try {
             store.load(tracker);
             history.load(store.historyFile);
-            boon = store.loadBoon();
+            Properties hotel = store.loadHotel();
+            boon = hotel.getProperty("total", "");
+            minionFilled = Boolean.parseBoolean(hotel.getProperty("minion", "true"));
         } catch (IOException | NumberFormatException e) {
             logger().error("Gespeicherter Kontostand ist nicht lesbar", e);
         }
@@ -60,7 +64,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
             serverInfo = "nicht verfuegbar (" + e.getMessage() + ")";
             logger().error("OBS-Overlay konnte nicht gestartet werden", e);
         }
-        markers = new HotelMarkers(labyAPI().minecraft(), configuration(), this::boonFound);
+        markers = new HotelMarkers(labyAPI().minecraft(), this);
         registerWidgets();
         registerListener(new SlumberListener(this));
         registerCommand(new SlumberCommand(this));
@@ -193,7 +197,10 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
 
     /** Zaehlt eine Chat-Zeile und schreibt Verdientes in den Tagesverlauf. */
     void onChat(String text) {
+        long played = games.getPlayed();
         games.onChat(text);
+        if (games.getPlayed() > played) setMinionFilled(true); // jede Runde fuellt den Minion
+        if (HotelRules.minionEmptied(text)) setMinionFilled(false);
         long before = tracker.getSession();
         if (tracker.onChat(text)) {
             save();
@@ -231,13 +238,25 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         }
     }
 
-    private void boonFound(String text) {
+    void boonFound(String text) {
         if (text.equals(boon)) return;
         boon = text;
+        saveHotel();
+    }
+
+    boolean minionFilled() { return minionFilled; }
+
+    void setMinionFilled(boolean filled) {
+        if (filled == minionFilled) return;
+        minionFilled = filled;
+        saveHotel();
+    }
+
+    private void saveHotel() {
         try {
-            store.saveBoon(text);
+            store.saveHotel(boon, minionFilled);
         } catch (IOException e) {
-            logger().error("Boon-Multiplikator konnte nicht gespeichert werden", e);
+            logger().error("Hotel-Daten konnten nicht gespeichert werden", e);
         }
     }
 

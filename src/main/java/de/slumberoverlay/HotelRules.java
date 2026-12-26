@@ -10,7 +10,8 @@ import java.util.regex.Pattern;
 final class HotelRules {
     enum Sign { NONE, TRADE, QUEST }
 
-    static final String INVENTORY = "Slumber Inventory", COSMETICS = "Slumber Cosmetics", BOONS = "Boon Collection";
+    static final String INVENTORY = "Slumber Inventory", COSMETICS = "Slumber Cosmetics", BOONS = "Boon Collection",
+            MINION = "Ender Dust Minion", MINION_OWNER = "SkyBlock Player";
     /** So viele Items kostet ein Tausch gegen 50 Tickets. */
     private static final Map<String, Integer> TRADES = Map.ofEntries(
             Map.entry("Bed Sheet", 20), Map.entry("Diamond Essence", 150), Map.entry("Emerald Essence", 35),
@@ -18,6 +19,7 @@ final class HotelRules {
             Map.entry("Iron Essence", 4000), Map.entry("Nether Star", 5), Map.entry("Player Soul", 40),
             Map.entry("Potion Bottle", 5), Map.entry("Shop Spice", 550), Map.entry("Void Husk", 30));
     private static final Pattern AMOUNT = Pattern.compile("^You have: ([0-9,]+)");
+    private static final Pattern COLLECTED = Pattern.compile("^Collected [0-9,]+ .+ from your minion!$");
     private static final Pattern MULTIPLIER = Pattern.compile("^\\+[0-9.,]+% .+");
 
     private HotelRules() {}
@@ -57,6 +59,20 @@ final class HotelRules {
             if (MULTIPLIER.matcher(line).matches()) found.add(line.replaceAll(" *\\([^)]*\\)$", ""));
         }
         return found.isEmpty() ? null : String.join(", ", found);
+    }
+
+    static boolean isMinionMenu(String title) { return strip(title).startsWith(MINION); }
+
+    static boolean minionEmptied(String chatLine) { return COLLECTED.matcher(strip(chatLine)).matches(); }
+
+    /** Liegt im Minion-Menue etwas zum Einsammeln? null, solange das Menue noch laedt. */
+    static Boolean minionFilled(List<List<String>> items) {
+        boolean loaded = false;
+        for (List<String> tooltip : items) {
+            if (!tooltip.isEmpty() && strip(tooltip.get(0)).equals("Collect All")) loaded = true;
+            for (String line : tooltip) if (strip(line).startsWith("Click \"Collect All\" below")) return true;
+        }
+        return loaded ? false : null;
     }
 
     static Sign sign(String text) {

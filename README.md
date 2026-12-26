@@ -2,7 +2,7 @@
 
 Ein Addon für [LabyMod 4](https://www.labymod.net), das deine **Slumber Tickets** aus Hypixel Bed Wars im Spiel und in OBS anzeigt, mit Zielen und Stream-Alerts.
 
-**Getestete Versionen:** 1.8.9 (Addon 3.0.1), 26.2 (Addon 2.5.0, die Neuerungen ab 2.6.0 sind dort noch ungetestet)
+**Getestete Versionen:** 1.8.9, 26.2
 
 Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 
@@ -14,7 +14,7 @@ Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 - **Ziele:** eins für die Session, eins für den Kontostand
 - **Ziel-Rechner:** Wunsch-Kontostand eingeben, das Addon rechnet das passende Session-Ziel aus (Befehl oder LabyMod-Menü). Bei jedem Abgleich rechnet er neu
 - **Ticket-Diagramm:** verdiente Tickets pro Tag für 1 bis 7 Tage, als Widget und für OBS
-- **Slumber Hotel:** markiert tauschbare Items im Slumber Inventory, kaufbare Artikel bei Hostess Katrina und NPCs, bei denen ein Tausch möglich ist. Farben einstellbar
+- **Slumber Hotel:** markiert tauschbare Items im Slumber Inventory, kaufbare Artikel bei Hostess Katrina und NPCs, bei denen ein Tausch möglich ist. Auch der SkyBlock Player leuchtet, wenn sein Minion etwas zum Einsammeln hat. Farben einstellbar
 - **Boons:** Widget mit dem gesamten Multiplikator aus der Boon Collection
 - **OBS-Overlay:** Ticket-Anzeige mit Fortschrittsbalken, Farben und Transparenz einstellbar
 - **OBS-Alerts:** kleiner Alert beim Session-Ziel, Vollbild-Alert beim Gesamtziel, mit wählbaren oder eigenen Tönen
@@ -78,6 +78,7 @@ bash build.sh
 - Das Diagramm zählt nur verdiente Tickets, ab der Installation von Version 3.0.
 - Der Boon-Wert erscheint, nachdem die Boon Collection einmal geöffnet wurde.
 - NPC-Rahmen sind nicht durch Wände zu sehen. Quest-NPCs werden nur erkannt, wenn über ihnen ein Schild mit „QUEST“ steht.
+- Ob der Minion des SkyBlock Players etwas hat, leitet das Addon aus gespielten Runden, dem Chat und dem Minion-Menü ab. Runden ohne das Addon bekommt es nicht mit.
 
 ## Lizenz
 

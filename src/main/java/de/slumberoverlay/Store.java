@@ -12,14 +12,14 @@ public class Store {
     public final File dir;
     private final File accountFile;
     public final File historyFile;
-    private final File boonFile;
+    private final File hotelFile;
 
     public Store(File dir, String account) {
         this.dir = dir;
         String name = account.replaceAll("[^A-Za-z0-9_]", "_") + ".properties";
         this.accountFile = new File(dir, "account-" + name);
         this.historyFile = new File(dir, "history-" + name);
-        this.boonFile = new File(dir, "boon-" + name);
+        this.hotelFile = new File(dir, "boon-" + name);
         dir.mkdirs();
     }
 
@@ -33,12 +33,13 @@ public class Store {
         return Integer.parseInt(p.getProperty("port").trim());
     }
 
-    public String loadBoon() throws IOException { return read(boonFile).getProperty("total", ""); }
+    public Properties loadHotel() throws IOException { return read(hotelFile); }
 
-    public void saveBoon(String text) throws IOException {
+    public void saveHotel(String boon, boolean minionFilled) throws IOException {
         Properties p = new Properties();
-        p.setProperty("total", text);
-        write(boonFile, p);
+        p.setProperty("total", boon);
+        p.setProperty("minion", Boolean.toString(minionFilled));
+        write(hotelFile, p);
     }
 
     public void load(TicketTracker t) throws IOException {

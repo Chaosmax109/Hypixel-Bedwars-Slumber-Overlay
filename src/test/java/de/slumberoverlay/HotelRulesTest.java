@@ -31,6 +31,14 @@ public class HotelRulesTest {
         eq(HotelRules.Sign.NONE, HotelRules.sign("\u00a7d\u00a7lCOSMETICS"));
         eq(HotelRules.Sign.NONE, HotelRules.sign("\u00a7eQuest Master"));
         eq(true, HotelRules.isMenu("(2/3) Slumber Cosmetics", HotelRules.COSMETICS));
+        eq(true, HotelRules.minionEmptied("Collected 300 Ender Dust from your minion!"));
+        eq(true, HotelRules.minionEmptied("\u00a7aCollected 10 Slumber Tickets from your minion!"));
+        eq(false, HotelRules.minionEmptied("[MVP+] Max: Collected 300 Ender Dust from your minion!"));
+        List<String> all = item("\u00a7aCollect All", "\u00a7eClick to to collect all items!");
+        eq(true, HotelRules.minionFilled(List.of(item("\u00a73Ender Dust", "\u00a77Click \"Collect All\" below to collect"), all)));
+        eq(false, HotelRules.minionFilled(List.of(all)));
+        eq(null, HotelRules.minionFilled(List.of()));
+        eq(true, HotelRules.isMinionMenu("Ender Dust Minion X"));
         System.out.println(checks + " Hotel-Pruefungen OK");
     }
 

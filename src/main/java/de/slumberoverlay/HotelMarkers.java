@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import net.labymod.api.client.Minecraft;
 import net.labymod.api.client.component.Component;
 import net.labymod.api.client.entity.Entity;
@@ -23,14 +22,14 @@ final class HotelMarkers {
     private static final double SIGN_OFFSET = 0.2;
     private final Minecraft minecraft;
     private final SlumberConfig config;
-    private final Consumer<String> boonFound;
+    private final SlumberAddon addon;
     private Map<Integer, Integer> slotColors = Map.of();
     private List<NpcGlow.Marker> npcs = List.of();
 
-    HotelMarkers(Minecraft minecraft, SlumberConfig config, Consumer<String> boonFound) {
+    HotelMarkers(Minecraft minecraft, SlumberAddon addon) {
         this.minecraft = minecraft;
-        this.config = config;
-        this.boonFound = boonFound;
+        this.config = addon.configuration();
+        this.addon = addon;
     }
 
     List<NpcGlow.Marker> npcs() { return npcs; }
@@ -46,22 +45,27 @@ final class HotelMarkers {
         boolean inventory = HotelRules.isMenu(title, HotelRules.INVENTORY) && config.markTradable().get();
         boolean cosmetics = HotelRules.isMenu(title, HotelRules.COSMETICS) && config.markPurchasable().get();
         boolean boons = HotelRules.isMenu(title, HotelRules.BOONS);
-        if (!inventory && !cosmetics && !boons) {
+        boolean minion = HotelRules.isMinionMenu(title);
+        if (!inventory && !cosmetics && !boons && !minion) {
             slotColors = Map.of();
             return;
         }
         Map<Integer, Integer> found = new HashMap<>();
+        List<List<String>> items = new ArrayList<>();
         for (int i = 0; i < view.slotCount(); i++) {
             ContainerSlotView slot = view.slot(i);
             ItemStack stack = slot == null || slot.isPlayerInventory() ? null : slot.itemStack();
             if (stack == null || stack.isAir()) continue;
             List<String> tooltip = new ArrayList<>();
             for (Component line : stack.getTooltipLines(false)) tooltip.add(GameReader.plain(line));
+            items.add(tooltip);
             if (inventory && HotelRules.tradable(tooltip)) found.put(slot.index(), config.tradableRgb());
             if (cosmetics && HotelRules.purchasable(tooltip)) found.put(slot.index(), config.purchasableRgb());
             String boon = boons ? HotelRules.multiplier(tooltip) : null;
-            if (boon != null) boonFound.accept(boon);
+            if (boon != null) addon.boonFound(boon);
         }
+        Boolean filled = minion ? HotelRules.minionFilled(items) : null;
+        if (filled != null) addon.setMinionFilled(filled);
         slotColors = found;
     }
 
@@ -71,7 +75,14 @@ final class HotelMarkers {
             for (Entity entity : minecraft.clientWorld().getEntities()) {
                 ResourceLocation type = entity.entityId(); // fehlt in 1.8.9 bei manchen Figuren
                 if (type == null || !type.getPath().equals("armor_stand")) continue;
-                HotelRules.Sign sign = HotelRules.sign(GameReader.plain(entity.nameComponent()));
+                String name = GameReader.plain(entity.nameComponent());
+                if (addon.minionFilled() && HotelRules.strip(name).equals(HotelRules.MINION_OWNER)) {
+                    // Hier gibt es nur das Namensschild, es haengt etwas tiefer als die anderen Schilder
+                    found.add(new NpcGlow.Marker(entity.position().getX(), entity.position().getY() + SIGN_OFFSET,
+                            entity.position().getZ(), config.npcCollectRgb()));
+                    continue;
+                }
+                HotelRules.Sign sign = HotelRules.sign(name);
                 if (sign == HotelRules.Sign.NONE) continue;
                 found.add(new NpcGlow.Marker(entity.position().getX(), entity.position().getY() - SIGN_OFFSET,
                         entity.position().getZ(), sign == HotelRules.Sign.TRADE ? config.npcTradeRgb() : config.npcQuestRgb()));

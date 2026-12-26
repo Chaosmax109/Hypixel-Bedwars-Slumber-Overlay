@@ -75,6 +75,9 @@ public class SlumberConfig extends AddonConfig {
     @ColorPickerSetting
     private final ConfigProperty<Color> npcQuestColor = new ConfigProperty<>(Color.ofRGB(255, 170, 0));
 
+    @ColorPickerSetting
+    private final ConfigProperty<Color> npcCollectColor = new ConfigProperty<>(Color.ofRGB(85, 255, 255));
+
     @SettingSection("obs")
     @ColorPickerSetting
     private final ConfigProperty<Color> obsBackground = new ConfigProperty<>(Color.ofRGB(18, 20, 38));
@@ -162,6 +165,7 @@ public class SlumberConfig extends AddonConfig {
     public int purchasableRgb() { return rgb(purchasableColor); }
     public int npcTradeRgb() { return rgb(npcTradeColor); }
     public int npcQuestRgb() { return rgb(npcQuestColor); }
+    public int npcCollectRgb() { return rgb(npcCollectColor); }
 
     public AlertSettings alertSettings() {
         return new AlertSettings(alertVolume.get(), sessionSound.get(), totalSound.get());
