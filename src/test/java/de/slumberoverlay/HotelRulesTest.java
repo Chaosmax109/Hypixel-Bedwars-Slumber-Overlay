@@ -1,0 +1,59 @@
+package de.slumberoverlay;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+public class HotelRulesTest {
+    static int checks;
+    static void eq(Object want, Object got) {
+        if (!java.util.Objects.equals(want, got)) throw new AssertionError("Pruefung " + (checks + 1) + ": erwartet " + want + ", war " + got);
+        checks++;
+    }
+
+    public static void main(String[] a) throws Exception {
+        if (a.length == 2 && a[0].equals("replay")) { replay(Path.of(a[1])); return; }
+        eq(true, HotelRules.tradable(item("\u00a7cShop Spice", "\u00a78Resource", "\u00a77You have: \u00a7a1,306\u00a78/100,000")));
+        eq(true, HotelRules.tradable(item("\u00a7aPotion Bottle", "\u00a77You have: \u00a7a5\u00a78/100,000")));
+        eq(false, HotelRules.tradable(item("\u00a7aPotion Bottle", "\u00a77You have: \u00a7a4\u00a78/100,000")));
+        eq(false, HotelRules.tradable(item("\u00a75Void Husk", "\u00a77You have: \u00a7a14\u00a78/100,000")));
+        eq(false, HotelRules.tradable(item("\u00a7aAlter Schluessel", "\u00a77You have: \u00a7a999")));
+        eq(false, HotelRules.tradable(List.of()));
+        eq(true, HotelRules.purchasable(item("\u00a7aLimbo", "\u00a77Requirements:", "\u00a7a\u2714 1,500 Slumber Tickets", "\u00a7eClick to purchase!")));
+        eq(false, HotelRules.purchasable(item("\u00a7aLimbo", "\u00a7c\u2716 1,500 Slumber Tickets", "\u00a7eClick to purchase!")));
+        eq(false, HotelRules.purchasable(item("\u00a7aLimbo", "\u00a7eClick to select!")));
+        eq("+80% Slumber Tickets", HotelRules.multiplier(item("\u00a76Total Multipliers", "\u00a7e+80% Slumber Tickets \u00a78(in-game)")));
+        eq("+80% Slumber Tickets, +10% Bed Wars XP", HotelRules.multiplier(item("Total Multipliers", "+80% Slumber Tickets (in-game)", "+10% Bed Wars XP")));
+        eq(null, HotelRules.multiplier(item("Oasis Boon", "+50% Slumber Tickets")));
+        eq(HotelRules.Sign.TRADE, HotelRules.sign("\u00a7d\u00a7lTRADE AVAILABLE"));
+        eq(HotelRules.Sign.QUEST, HotelRules.sign("\u00a7d\u00a7lQUEST AVAILABLE"));
+        eq(HotelRules.Sign.NONE, HotelRules.sign("\u00a7d\u00a7lCOSMETICS"));
+        eq(HotelRules.Sign.NONE, HotelRules.sign("\u00a7eQuest Master"));
+        eq(true, HotelRules.isMenu("(2/3) Slumber Cosmetics", HotelRules.COSMETICS));
+        System.out.println(checks + " Hotel-Pruefungen OK");
+    }
+
+    private static List<String> item(String... lines) { return List.of(lines); }
+
+    /** Wendet die Regeln auf eine Aufnahme aus /slumber aufnahme an. */
+    private static void replay(Path file) throws Exception {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        String title = "";
+        List<String> tip = new ArrayList<>();
+        List<String> lines = new ArrayList<>(Files.readAllLines(file));
+        lines.add("== ENDE");
+        for (String l : lines) {
+            if (l.startsWith("    ")) { tip.add(l.substring(4)); continue; }
+            if (!tip.isEmpty()) {
+                if (HotelRules.isMenu(title, HotelRules.INVENTORY) && HotelRules.tradable(tip)) out.add("TAUSCH " + HotelRules.strip(tip.get(0)));
+                if (HotelRules.isMenu(title, HotelRules.COSMETICS) && HotelRules.purchasable(tip)) out.add("KAUF " + HotelRules.strip(tip.get(0)));
+                if (HotelRules.isMenu(title, HotelRules.BOONS) && HotelRules.multiplier(tip) != null) out.add("BOON " + HotelRules.multiplier(tip));
+                tip.clear();
+            }
+            if (l.startsWith("== MENUE ")) title = l.substring(9);
+            if (l.startsWith("NPC ")) { String[] p = l.split(" \\| "); if (HotelRules.sign(p[1]) != HotelRules.Sign.NONE) out.add(HotelRules.sign(p[1]) + " " + p[2]); }
+        }
+        out.forEach(System.out::println);
+    }
+}

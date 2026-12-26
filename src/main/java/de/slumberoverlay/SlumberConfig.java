@@ -47,6 +47,34 @@ public class SlumberConfig extends AddonConfig {
     @ColorPickerSetting
     private final ConfigProperty<Color> fullColor = new ConfigProperty<>(Color.ofRGB(170, 0, 0));
 
+    @SliderSetting(min = 1, max = History.MAX_DAYS, steps = 1)
+    private final ConfigProperty<Integer> chartDays = new ConfigProperty<>(History.MAX_DAYS);
+
+    @ColorPickerSetting
+    private final ConfigProperty<Color> chartColor = new ConfigProperty<>(Color.ofRGB(127, 227, 154));
+
+    @SettingSection("hotel")
+    @SwitchSetting
+    private final ConfigProperty<Boolean> markTradable = new ConfigProperty<>(true);
+
+    @ColorPickerSetting
+    private final ConfigProperty<Color> tradableColor = new ConfigProperty<>(Color.ofRGB(85, 255, 85));
+
+    @SwitchSetting
+    private final ConfigProperty<Boolean> markPurchasable = new ConfigProperty<>(true);
+
+    @ColorPickerSetting
+    private final ConfigProperty<Color> purchasableColor = new ConfigProperty<>(Color.ofRGB(255, 215, 94));
+
+    @SwitchSetting
+    private final ConfigProperty<Boolean> markNpcs = new ConfigProperty<>(true);
+
+    @ColorPickerSetting
+    private final ConfigProperty<Color> npcTradeColor = new ConfigProperty<>(Color.ofRGB(85, 255, 85));
+
+    @ColorPickerSetting
+    private final ConfigProperty<Color> npcQuestColor = new ConfigProperty<>(Color.ofRGB(255, 170, 0));
+
     @SettingSection("obs")
     @ColorPickerSetting
     private final ConfigProperty<Color> obsBackground = new ConfigProperty<>(Color.ofRGB(18, 20, 38));
@@ -91,6 +119,10 @@ public class SlumberConfig extends AddonConfig {
     @ButtonSetting
     public void resetSession() { SlumberAddon.instance().resetSessionFromMenu(); }
 
+    @MethodOrder(after = "chartColor")
+    @ButtonSetting
+    public void openHistory() { SlumberAddon.instance().openHistory(); }
+
     @MethodOrder(after = "totalSound")
     @ButtonSetting
     public void openSoundFolder() { SlumberAddon.instance().openSoundFolder(); }
@@ -120,6 +152,16 @@ public class SlumberConfig extends AddonConfig {
             case FULL -> rgb(fullColor);
         };
     }
+
+    public ConfigProperty<Integer> chartDays() { return chartDays; }
+    public int chartRgb() { return rgb(chartColor); }
+    public ConfigProperty<Boolean> markTradable() { return markTradable; }
+    public ConfigProperty<Boolean> markPurchasable() { return markPurchasable; }
+    public ConfigProperty<Boolean> markNpcs() { return markNpcs; }
+    public int tradableRgb() { return rgb(tradableColor); }
+    public int purchasableRgb() { return rgb(purchasableColor); }
+    public int npcTradeRgb() { return rgb(npcTradeColor); }
+    public int npcQuestRgb() { return rgb(npcQuestColor); }
 
     public AlertSettings alertSettings() {
         return new AlertSettings(alertVolume.get(), sessionSound.get(), totalSound.get());

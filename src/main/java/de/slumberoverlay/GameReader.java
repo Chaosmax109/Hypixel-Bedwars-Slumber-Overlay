@@ -21,7 +21,7 @@ final class GameReader {
 
     GameReader(Minecraft minecraft) { this.minecraft = minecraft; }
 
-    private static String plain(Component c) {
+    static String plain(Component c) {
         return c == null ? "" : PlainTextComponentSerializer.plainText().serialize(c);
     }
 

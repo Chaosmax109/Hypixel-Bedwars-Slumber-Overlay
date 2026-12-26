@@ -10,16 +10,18 @@ import java.util.function.Supplier;
 
 /** Kleiner Webserver fuer die OBS-Browserquelle; nur von diesem PC aus erreichbar. */
 public class OverlayServer {
-    private final Supplier<String> data;
+    private final Supplier<String> data, history;
     private final File soundDir;
-    private final byte[] page, alertPage;
+    private final byte[] page, alertPage, historyPage;
     private final ServerSocket socket;
 
-    public OverlayServer(Supplier<String> data, File soundDir, int port) throws IOException {
+    public OverlayServer(Supplier<String> data, Supplier<String> history, File soundDir, int port) throws IOException {
         this.data = data;
+        this.history = history;
         this.soundDir = soundDir;
         this.page = readPage("/slumberoverlay.html");
         this.alertPage = readPage("/slumberalerts.html");
+        this.historyPage = readPage("/slumberhistory.html");
         this.socket = new ServerSocket(port, 20, InetAddress.getByName("127.0.0.1"));
         Thread t = new Thread(new Runnable() {
             @Override public void run() { loop(); }
@@ -55,6 +57,10 @@ public class OverlayServer {
             send(client, "200 OK", "text/html", page);
         } else if (path.equals("/alerts")) {
             send(client, "200 OK", "text/html", alertPage);
+        } else if (path.equals("/history")) {
+            send(client, "200 OK", "text/html", historyPage);
+        } else if (path.equals("/history/data")) {
+            send(client, "200 OK", "application/json", history.get().getBytes(StandardCharsets.UTF_8));
         } else if (path.equals("/data")) {
             send(client, "200 OK", "application/json", data.get().getBytes(StandardCharsets.UTF_8));
         } else if (path.equals("/sound/session") || path.equals("/sound/total")) {

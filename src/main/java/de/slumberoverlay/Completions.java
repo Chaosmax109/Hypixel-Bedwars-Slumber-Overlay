@@ -16,7 +16,7 @@ public final class Completions {
     private static List<String> options(String[] args) {
         String sub = args[0].toLowerCase(Locale.ROOT);
         boolean goal = sub.equals("goal") || sub.equals("ziel");
-        if (args.length == 1) return List.of("sync", "goal", "alert", "set", "reset", "debug");
+        if (args.length == 1) return List.of("sync", "goal", "alert", "set", "reset", "verlauf", "aufnahme", "debug");
         if (args.length == 2 && goal) return List.of("session", "gesamt", "bis");
         if (args.length == 2 && sub.equals("alert")) return List.of("session", "gesamt");
         if (args.length == 3 && goal) {

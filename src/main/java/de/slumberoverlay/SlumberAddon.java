@@ -2,6 +2,7 @@ package de.slumberoverlay;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -22,6 +23,11 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     private final AlertQueue alerts = new AlertQueue();
     private final Goals.Watcher sessionWatcher = new Goals.Watcher();
     private final Goals.Watcher totalWatcher = new Goals.Watcher();
+    private final History history = new History();
+    private HotelRecorder recorder;
+    private HotelMarkers markers;
+    private boolean glowRegistered;
+    private String boon = "";
     private GameReader reader;
     private Store store;
     private Icon icon;
@@ -38,19 +44,23 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         soundDir = new File(dir, "sounds");
         if (!soundDir.isDirectory() && !soundDir.mkdirs()) logger().warn("Sound-Ordner fehlt: " + soundDir);
         store = new Store(dir, labyAPI().minecraft().sessionAccessor().getSession().getUsername());
+        recorder = new HotelRecorder(labyAPI().minecraft(), new File(dir, "aufnahme.txt"));
         try {
             store.load(tracker);
+            history.load(store.historyFile);
+            boon = store.loadBoon();
         } catch (IOException | NumberFormatException e) {
             logger().error("Gespeicherter Kontostand ist nicht lesbar", e);
         }
         setGoal(true, 0); // Jeder Spielstart ist eine neue Session, das alte Session-Ziel gilt nicht mehr
         try {
-            serverInfo = "http://127.0.0.1:" + new OverlayServer(this::overlayData, soundDir, store.loadPort()).getPort() + "/";
+            serverInfo = "http://127.0.0.1:" + new OverlayServer(this::overlayData, () -> history.toJson(LocalDate.now(), configuration().chartDays().get()), soundDir, store.loadPort()).getPort() + "/";
             logger().info("OBS-Overlay: " + serverInfo);
         } catch (IOException | IllegalArgumentException e) {
             serverInfo = "nicht verfuegbar (" + e.getMessage() + ")";
             logger().error("OBS-Overlay konnte nicht gestartet werden", e);
         }
+        markers = new HotelMarkers(labyAPI().minecraft(), configuration(), this::boonFound);
         registerWidgets();
         registerListener(new SlumberListener(this));
         registerCommand(new SlumberCommand(this));
@@ -62,6 +72,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     TicketTracker tracker() { return tracker; }
     GameTracker games() { return games; }
     GameReader reader() { return reader; }
+    HotelMarkers markers() { return markers; }
     boolean active() { return configuration().enabled().get(); }
 
     private void registerWidgets() {
@@ -74,6 +85,8 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         widget("slumbergames", "Spiele", games::getPlayed, this::active);
         widget("slumberwins", "Siege", games::getWon, this::active);
         widget("slumberlosses", "Niederlagen", games::getLost, this::active);
+        widget("slumberboon", "Boons", () -> boon.isEmpty() ? "Boon Collection \u00f6ffnen" : boon, this::active);
+        labyAPI().hudWidgetRegistry().register(new HistoryWidget(history, icon, () -> configuration().chartRgb(), () -> configuration().chartDays().get(), this::active));
     }
 
     private void widget(String id, String label, Supplier<Object> value, BooleanSupplier visible) {
@@ -177,6 +190,62 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     }
 
     void syncFromMenu() { menuNotification(sync()); }
+
+    /** Zaehlt eine Chat-Zeile und schreibt Verdientes in den Tagesverlauf. */
+    void onChat(String text) {
+        games.onChat(text);
+        long before = tracker.getSession();
+        if (tracker.onChat(text)) {
+            save();
+            history.add(LocalDate.now(), tracker.getSession() - before);
+            try {
+                history.save(store.historyFile);
+            } catch (IOException e) {
+                logger().error("Verlauf konnte nicht gespeichert werden", e);
+            }
+        }
+        record(() -> recorder.chat(text));
+    }
+
+    void recordTick() { record(recorder::tick); }
+
+    private interface Recording { void run() throws IOException; }
+
+    private void record(Recording step) {
+        try {
+            step.run();
+        } catch (IOException | RuntimeException e) {
+            logger().error("Aufnahme abgebrochen", e);
+            displayMessage("\u00a7e[Slumber] \u00a7f" + recorder.toggle() + " Grund: " + e);
+        }
+    }
+
+    /** Erst im Spiel, weil Laby 3D-Objekte nur im Render-Thread annimmt. */
+    void registerGlow() {
+        if (glowRegistered) return;
+        glowRegistered = true;
+        try {
+            NpcGlow.register(() -> active() ? markers.npcs() : List.of());
+        } catch (RuntimeException e) {
+            logger().error("NPC-Marker sind nicht verfuegbar", e);
+        }
+    }
+
+    private void boonFound(String text) {
+        if (text.equals(boon)) return;
+        boon = text;
+        try {
+            store.saveBoon(text);
+        } catch (IOException e) {
+            logger().error("Boon-Multiplikator konnte nicht gespeichert werden", e);
+        }
+    }
+
+    String toggleRecording() { return recorder.toggle(); }
+
+    String historyInfo() { return "Ticket-Diagramm: " + serverInfo + "history (Browser oder OBS), im Spiel als Widget Slumber Verlauf."; }
+
+    void openHistory() { labyAPI().minecraft().chatExecutor().openUrl(serverInfo + "history"); }
 
     void save() {
         try {

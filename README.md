@@ -2,7 +2,7 @@
 
 Ein Addon für [LabyMod 4](https://www.labymod.net), das deine **Slumber Tickets** aus Hypixel Bed Wars im Spiel und in OBS anzeigt, mit Zielen und Stream-Alerts.
 
-**Getestete Versionen:** 1.8.9, 26.2
+**Getestete Versionen:** 1.8.9 (Addon 3.0.1), 26.2 (Addon 2.5.0, die Neuerungen ab 2.6.0 sind dort noch ungetestet)
 
 Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 
@@ -13,6 +13,9 @@ Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 - **Limit-Warnung:** Die Zahl wechselt die Farbe, wenn das Wallet fast oder ganz voll ist
 - **Ziele:** eins für die Session, eins für den Kontostand
 - **Ziel-Rechner:** Wunsch-Kontostand eingeben, das Addon rechnet das passende Session-Ziel aus (Befehl oder LabyMod-Menü). Bei jedem Abgleich rechnet er neu
+- **Ticket-Diagramm:** verdiente Tickets pro Tag für 1 bis 7 Tage, als Widget und für OBS
+- **Slumber Hotel:** markiert tauschbare Items im Slumber Inventory, kaufbare Artikel bei Hostess Katrina und NPCs, bei denen ein Tausch möglich ist. Farben einstellbar
+- **Boons:** Widget mit dem gesamten Multiplikator aus der Boon Collection
 - **OBS-Overlay:** Ticket-Anzeige mit Fortschrittsbalken, Farben und Transparenz einstellbar
 - **OBS-Alerts:** kleiner Alert beim Session-Ziel, Vollbild-Alert beim Gesamtziel, mit wählbaren oder eigenen Tönen
 
@@ -26,12 +29,13 @@ Inoffizielles Fanprojekt, nicht mit Hypixel oder LabyMod verbunden.
 
 ## OBS einrichten
 
-Zwei **Browser**-Quellen anlegen, während das Spiel läuft:
+Die gewünschten **Browser**-Quellen anlegen, während das Spiel läuft:
 
 | Quelle | URL | Größe |
 |---|---|---|
 | Ticket-Anzeige | `http://127.0.0.1:8977/` | etwa 400 × 230 |
 | Alerts | `http://127.0.0.1:8977/alerts` | volle Auflösung, z. B. 1920 × 1080 |
+| Diagramm | `http://127.0.0.1:8977/history` | etwa 490 × 260 |
 
 - Teile der Ticket-Anzeige ausblenden: `?nocap` (Limit), `?nosession` (Session), `?nogoals` (Ziele). Kombinierbar mit `&`.
 - Alerts zum Platzieren dauerhaft abspielen: `/alerts?demo=session` oder `/alerts?demo=gesamt`.
@@ -51,6 +55,8 @@ Der Webserver ist nur vom eigenen PC aus erreichbar. Der Port steht in `settings
 | `/slumber alert session` / `gesamt` | Test-Alert an OBS senden |
 | `/slumber set <Zahl>` | Kontostand von Hand setzen |
 | `/slumber reset` | Neue Session beginnen: Tickets, Spiele und Session-Ziel auf 0 setzen |
+| `/slumber verlauf` | Adresse des Ticket-Diagramms anzeigen |
+| `/slumber aufnahme` | Menüs und NPC-Schilder in der Nähe in eine Datei auf dem eigenen PC schreiben (zur Fehlersuche), nochmal eingeben beendet es |
 | `/slumber debug` | Scoreboard und Item-Texte in eine Datei schreiben |
 
 In neueren Minecraft-Versionen schlägt die Tab-Taste die passenden Befehle und Werte vor (ab Addon-Version 2.5.0).
@@ -69,6 +75,9 @@ bash build.sh
 - Hypixel meldet Ausgaben nicht im Chat. Sie werden erst beim nächsten Abgleich sichtbar.
 - Jeder Spielstart ist eine neue Session. Das Session-Ziel und der Wunschstand des Rechners gelten nur für die laufende Session, das Gesamtziel bleibt erhalten.
 - Session-Spiele zählen nur Bed-Wars-Runden seit dem Spielstart oder dem letzten `/slumber reset`. Wer eine Runde lebend verlässt, bekommt die Niederlage erst beim Start der nächsten Runde, weil `/rejoin` noch möglich ist.
+- Das Diagramm zählt nur verdiente Tickets, ab der Installation von Version 3.0.
+- Der Boon-Wert erscheint, nachdem die Boon Collection einmal geöffnet wurde.
+- NPC-Rahmen sind nicht durch Wände zu sehen. Quest-NPCs werden nur erkannt, wenn über ihnen ein Schild mit „QUEST“ steht.
 
 ## Lizenz
 

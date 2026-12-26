@@ -17,6 +17,13 @@ public class TrackerTest {
             return s.useDelimiter("\\A").next();
         }
     }
+    static String demoHistory() {
+        History h = new History(); java.time.LocalDate d = java.time.LocalDate.of(2026, 12, 26);
+        long[] v = {439, 511, 0, 2381, 442, 1310, 958};
+        for (int i = 0; i < 7; i++) h.add(d.minusDays(6 - i), v[i]);
+        return h.toJson(d, Integer.getInteger("days", 7));
+    }
+
     public static void main(String[] a) throws Exception {
         TicketTracker t = new TicketTracker();
         // Unbekannter Kontostand: nur die Session zaehlt
@@ -62,7 +69,7 @@ public class TrackerTest {
         // Tab-Vervollstaendigung
         eq(Arrays.asList("bis"), Completions.complete(new String[]{"goal", "b"}));
         eq(Arrays.asList("30k"), Completions.complete(new String[]{"goal", "bis", "3"}));
-        eq(6, Completions.complete(new String[]{""}).size());
+        eq(8, Completions.complete(new String[]{""}).size());
         eq(Arrays.asList("sync", "set"), Completions.complete(new String[]{"S"}));
         eq(Arrays.asList("session", "gesamt", "bis"), Completions.complete(new String[]{"goal", ""}));
         eq(Arrays.asList("gesamt"), Completions.complete(new String[]{"alert", "g"}));
@@ -110,7 +117,7 @@ public class TrackerTest {
         OverlayStyle look = new OverlayStyle(0x121426, 20, 0xC9CBE0, 0xFFD75E, 0x7FE39A, 0x00000A);
         eq("{\"bg\":\"rgba(18,20,38,0.80)\",\"text\":\"#c9cbe0\",\"number\":\"#ffd75e\",\"session\":\"#7fe39a\",\"total\":\"#00000a\"}", look.toJson());
         eq(true, new OverlayStyle(0, 100, 0, 0, 0, 0).toJson().contains("rgba(0,0,0,0.00)"));
-        int port = new OverlayServer(() -> OverlayStyle.response(t, look, alerts, sounds, "1"), soundDir, 0).getPort();
+        int port = new OverlayServer(() -> OverlayStyle.response(t, look, alerts, sounds, "1"), () -> demoHistory(), soundDir, 0).getPort();
         eq(OverlayStyle.response(t, look, alerts, sounds, "1"), get(port, "/data"));
         eq(true, get(port, "/?nocap").contains("Slumber Tickets"));
         eq(true, get(port, "/alerts").contains("Gesamtziel erreicht!"));
@@ -132,7 +139,7 @@ public class TrackerTest {
             TicketTracker d = new TicketTracker(); d.setTotal(12345); d.setCapacity(100000); d.onChat("+36 Slumber Tickets (Win)"); d.setGoals(50, 50000);
             long start = System.currentTimeMillis();
             OverlayStyle other = new OverlayStyle(0x5A0F3C, 60, 0xFFFFFF, 0x00E5FF, 0xFF8A00, 0xB388FF);
-            new OverlayServer(() -> OverlayStyle.response(d, System.currentTimeMillis() - start < 30000 ? look : other, alerts, sounds, "1"), soundDir, 8978); for (int i = 0; i < 5; i++) {
+            new OverlayServer(() -> OverlayStyle.response(d, System.currentTimeMillis() - start < 30000 ? look : other, alerts, sounds, "1"), () -> demoHistory(), soundDir, 8978); for (int i = 0; i < 5; i++) {
                 Thread.sleep(12000); alerts.push(true, 1245);
                 Thread.sleep(200); alerts.push(false, 40000);
                 Thread.sleep(24000);

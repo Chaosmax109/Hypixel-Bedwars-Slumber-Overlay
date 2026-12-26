@@ -11,10 +11,15 @@ import java.util.Properties;
 public class Store {
     public final File dir;
     private final File accountFile;
+    public final File historyFile;
+    private final File boonFile;
 
     public Store(File dir, String account) {
         this.dir = dir;
-        this.accountFile = new File(dir, "account-" + account.replaceAll("[^A-Za-z0-9_]", "_") + ".properties");
+        String name = account.replaceAll("[^A-Za-z0-9_]", "_") + ".properties";
+        this.accountFile = new File(dir, "account-" + name);
+        this.historyFile = new File(dir, "history-" + name);
+        this.boonFile = new File(dir, "boon-" + name);
         dir.mkdirs();
     }
 
@@ -26,6 +31,14 @@ public class Store {
             write(f, p);
         }
         return Integer.parseInt(p.getProperty("port").trim());
+    }
+
+    public String loadBoon() throws IOException { return read(boonFile).getProperty("total", ""); }
+
+    public void saveBoon(String text) throws IOException {
+        Properties p = new Properties();
+        p.setProperty("total", text);
+        write(boonFile, p);
     }
 
     public void load(TicketTracker t) throws IOException {
@@ -49,7 +62,7 @@ public class Store {
         return f;
     }
 
-    private static Properties read(File f) throws IOException {
+    static Properties read(File f) throws IOException {
         Properties p = new Properties();
         if (f.isFile()) {
             try (InputStream in = new FileInputStream(f)) { p.load(in); }
@@ -57,7 +70,7 @@ public class Store {
         return p;
     }
 
-    private static void write(File f, Properties p) throws IOException {
+    static void write(File f, Properties p) throws IOException {
         try (OutputStream out = new FileOutputStream(f)) { p.store(out, null); }
     }
 }
