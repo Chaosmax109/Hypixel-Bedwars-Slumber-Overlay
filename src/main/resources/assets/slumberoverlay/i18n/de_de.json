@@ -16,7 +16,7 @@
 "alertVolume":{"name":"Lautstärke der Alerts","description":"In Prozent. 0 = kein Ton."},
 "sessionSound":{"name":"Ton Session-Ziel","entries":{"bells":"Glocken","marimba":"Marimba","retro":"Retro","soft":"Sanft","custom":"Eigene Datei","off":"Kein Ton"}},
 "totalSound":{"name":"Ton Gesamtziel","entries":{"bells":"Glocken","marimba":"Marimba","retro":"Retro","soft":"Sanft","custom":"Eigene Datei","off":"Kein Ton"}},
-"resetSession":{"name":"Session zurücksetzen","text":"Zurücksetzen"},
+"resetSession":{"name":"Session zurücksetzen","description":"Setzt Tickets, Spiele und Ziel der Session auf 0. Passiert auch bei jedem Spielstart automatisch.","text":"Zurücksetzen"},
 "openSoundFolder":{"name":"Eigene Töne","description":"Lege session.mp3 und gesamt.mp3 in den Ordner (auch .ogg oder .wav) und wähle Eigene Datei.","text":"Ordner öffnen"},
 "testSessionAlert":{"name":"Test: Session-Alert","text":"Senden"},
 "testTotalAlert":{"name":"Test: Gesamtziel-Alert","text":"Senden"},

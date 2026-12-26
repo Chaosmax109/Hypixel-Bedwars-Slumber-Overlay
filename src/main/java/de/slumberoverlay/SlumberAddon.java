@@ -43,8 +43,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         } catch (IOException | NumberFormatException e) {
             logger().error("Gespeicherter Kontostand ist nicht lesbar", e);
         }
-        save();
-        updateGoals();
+        setGoal(true, 0); // Jeder Spielstart ist eine neue Session, das alte Session-Ziel gilt nicht mehr
         try {
             serverInfo = "http://127.0.0.1:" + new OverlayServer(this::overlayData, soundDir, store.loadPort()).getPort() + "/";
             logger().info("OBS-Overlay: " + serverInfo);
@@ -240,13 +239,13 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         tracker.resetSession();
         sessionWatcher.reset();
         games.reset();
-        recalculateGoal();
-        return "Session-Zaehler zurueckgesetzt.";
+        setGoal(true, 0);
+        return "Session und Session-Ziel zurueckgesetzt.";
     }
 
     void resetSessionFromMenu() {
         resetSession();
-        menuNotification("Session auf 0 zurueckgesetzt.");
+        menuNotification("Session und Session-Ziel zurueckgesetzt.");
     }
 
     private void menuNotification(String text) {

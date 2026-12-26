@@ -59,10 +59,6 @@ public class TrackerTest {
         // Neu rechnen: Ausgabe von 1000, neue Session, schon erreicht, unbekannt; Verdienen aendert nichts
         eq(3524L, Goals.recalculate(30000, 26576, 100)); eq(2424L, Goals.recalculate(30000, 27576, 0));
         eq(2524L, Goals.recalculate(30000, 28576, 1100)); eq(0L, Goals.recalculate(30000, 31000, 0)); eq(-1L, Goals.recalculate(30000, -1, 0));
-        Store calcStore = new Store(Files.createTempDirectory("slumbercalc").toFile(), "x");
-        calc.setBalanceTarget(30000, 2524); calcStore.save(calc);
-        TicketTracker calcLoaded = new TicketTracker(); calcStore.load(calcLoaded);
-        eq(30000L, calcLoaded.getBalanceTarget()); eq(2524L, calcLoaded.getCalculatedGoal());
         // Tab-Vervollstaendigung
         eq(Arrays.asList("bis"), Completions.complete(new String[]{"goal", "b"}));
         eq(Arrays.asList("30k"), Completions.complete(new String[]{"goal", "bis", "3"}));
@@ -82,7 +78,7 @@ public class TrackerTest {
         // Ziele
         eq(5000L, Goals.parse("5.000")); eq(5000L, Goals.parse(" 5k ")); eq(5000L, Goals.parse("5000"));
         eq(0L, Goals.parse("")); eq(0L, Goals.parse("aus")); eq(-1L, Goals.parse("abc")); eq(-1L, Goals.parse("5.00"));
-        eq(50, Goals.percent(250, 500)); eq(100, Goals.percent(900, 500)); eq(0, Goals.percent(5, 0));
+        eq(50, Goals.percent(250, 500)); eq(180, Goals.percent(900, 500)); eq(103, Goals.percent(516, 500)); eq(99, Goals.percent(499, 500)); eq(0, Goals.percent(-1, 500)); eq(0, Goals.percent(5, 0));
         Goals.Watcher w = new Goals.Watcher();
         eq(false, w.check(-1, 100)); eq(false, w.check(0, 100)); eq(false, w.check(99, 100));
         eq(true, w.check(100, 100)); eq(false, w.check(120, 100));

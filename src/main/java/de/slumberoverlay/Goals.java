@@ -35,7 +35,7 @@ public final class Goals {
     }
 
     public static int percent(long value, long goal) {
-        return goal <= 0 ? 0 : (int) Math.max(0, Math.min(100, value * 100 / goal));
+        return goal <= 0 ? 0 : (int) Math.max(0, value * 100 / goal);
     }
 
     public static String format(long n) { return String.format(Locale.GERMANY, "%,d", n); }

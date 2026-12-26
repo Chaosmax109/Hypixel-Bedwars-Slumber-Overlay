@@ -50,7 +50,7 @@ Der Webserver ist nur vom eigenen PC aus erreichbar. Der Port steht in `settings
 | `/slumber goal gesamt 50k` | Gesamtziel setzen (`aus` entfernt es) |
 | `/slumber alert session` / `gesamt` | Test-Alert an OBS senden |
 | `/slumber set <Zahl>` | Kontostand von Hand setzen |
-| `/slumber reset` | Session-Zähler zurücksetzen |
+| `/slumber reset` | Neue Session beginnen: Tickets, Spiele und Session-Ziel auf 0 setzen |
 | `/slumber debug` | Scoreboard und Item-Texte in eine Datei schreiben |
 
 In neueren Minecraft-Versionen schlägt die Tab-Taste die passenden Befehle und Werte vor (ab Addon-Version 2.5.0).
@@ -67,6 +67,7 @@ bash build.sh
 
 - Während einer Runde zeigt Hypixel den Kontostand meist nicht an. Dann zählt das Addon über den Chat und gleicht sich in der Lobby wieder ab.
 - Hypixel meldet Ausgaben nicht im Chat. Sie werden erst beim nächsten Abgleich sichtbar.
+- Jeder Spielstart ist eine neue Session. Das Session-Ziel und der Wunschstand des Rechners gelten nur für die laufende Session, das Gesamtziel bleibt erhalten.
 - Session-Spiele zählen nur Bed-Wars-Runden seit dem Spielstart oder dem letzten `/slumber reset`. Wer eine Runde lebend verlässt, bekommt die Niederlage erst beim Start der nächsten Runde, weil `/rejoin` noch möglich ist.
 
 ## Lizenz

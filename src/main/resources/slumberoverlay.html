@@ -34,9 +34,9 @@
   function goal(id, label, value, target) {
     const el = document.getElementById(id);
     el.hidden = !(target > 0) || value < 0 || q.has("nogoals");
-    const pct = target > 0 ? Math.max(0, Math.min(100, Math.floor(value * 100 / target))) : 0;
-    el.querySelector("span").textContent = pct >= 100 ? label + " erreicht!" : `${label}: ${fmt(value)} / ${fmt(target)} (${pct} %)`;
-    el.querySelector(".fill").style.width = pct + "%";
+    const pct = target > 0 ? Math.max(0, Math.floor(value * 100 / target)) : 0;
+    el.querySelector("span").textContent = pct >= 100 ? `${label} erreicht! (${pct} %)` : `${label}: ${fmt(value)} / ${fmt(target)} (${pct} %)`;
+    el.querySelector(".fill").style.width = Math.min(100, pct) + "%";
   }
   let version;
   async function update() {

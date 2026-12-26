@@ -16,7 +16,7 @@
 "alertVolume":{"name":"Alert volume","description":"In percent. 0 = no sound."},
 "sessionSound":{"name":"Session goal sound","entries":{"bells":"Bells","marimba":"Marimba","retro":"Retro","soft":"Soft","custom":"Own file","off":"No sound"}},
 "totalSound":{"name":"Total goal sound","entries":{"bells":"Bells","marimba":"Marimba","retro":"Retro","soft":"Soft","custom":"Own file","off":"No sound"}},
-"resetSession":{"name":"Reset session","text":"Reset"},
+"resetSession":{"name":"Reset session","description":"Resets the tickets, games and goal of the session to 0. Also happens on every game start.","text":"Reset"},
 "openSoundFolder":{"name":"Own sounds","description":"Put session.mp3 and gesamt.mp3 into the folder (.ogg or .wav work too) and choose Own file.","text":"Open folder"},
 "testSessionAlert":{"name":"Test: session alert","text":"Send"},
 "testTotalAlert":{"name":"Test: total goal alert","text":"Send"},
