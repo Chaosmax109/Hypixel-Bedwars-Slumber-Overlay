@@ -35,10 +35,11 @@ public class Store {
 
     public Properties loadHotel() throws IOException { return read(hotelFile); }
 
-    public void saveHotel(String boon, boolean minionFilled) throws IOException {
+    public void saveHotel(String boon, boolean minionFilled, List<String> questNpcs) throws IOException {
         Properties p = new Properties();
         p.setProperty("total", boon);
         p.setProperty("minion", Boolean.toString(minionFilled));
+        p.setProperty("quests", String.join("|", questNpcs));
         write(hotelFile, p);
     }
 

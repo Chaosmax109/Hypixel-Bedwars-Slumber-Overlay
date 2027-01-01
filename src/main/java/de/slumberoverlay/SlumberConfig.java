@@ -78,6 +78,9 @@ public class SlumberConfig extends AddonConfig {
     @ColorPickerSetting
     private final ConfigProperty<Color> npcCollectColor = new ConfigProperty<>(Color.ofRGB(85, 255, 255));
 
+    @SwitchSetting
+    private final ConfigProperty<Boolean> showMinionStatus = new ConfigProperty<>(true);
+
     @SettingSection("obs")
     @ColorPickerSetting
     private final ConfigProperty<Color> obsBackground = new ConfigProperty<>(Color.ofRGB(18, 20, 38));
@@ -161,6 +164,7 @@ public class SlumberConfig extends AddonConfig {
     public ConfigProperty<Boolean> markTradable() { return markTradable; }
     public ConfigProperty<Boolean> markPurchasable() { return markPurchasable; }
     public ConfigProperty<Boolean> markNpcs() { return markNpcs; }
+    public ConfigProperty<Boolean> showMinionStatus() { return showMinionStatus; }
     public int tradableRgb() { return rgb(tradableColor); }
     public int purchasableRgb() { return rgb(purchasableColor); }
     public int npcTradeRgb() { return rgb(npcTradeColor); }

@@ -6,6 +6,9 @@ import net.labymod.api.event.client.chat.ChatReceiveEvent;
 import net.labymod.api.event.client.lifecycle.GameTickEvent;
 import net.labymod.api.event.client.network.server.ServerJoinEvent;
 import net.labymod.api.event.client.network.server.SubServerSwitchEvent;
+import net.labymod.api.event.client.entity.player.ClientPlayerInteractEvent;
+import net.labymod.api.event.client.gui.screen.ContainerScreenRenderEvent;
+import net.labymod.api.event.client.gui.screen.ContainerSlotClickEvent;
 import net.labymod.api.event.client.render.item.ItemSlotBackgroundRenderEvent;
 import net.labymod.api.event.client.world.WorldLoadEvent;
 
@@ -36,6 +39,7 @@ public class SlumberListener {
         addon.tracker().forgetObservation();
         addon.games().onWorldChange();
         addon.markers().clear();
+        addon.recordWorldChange();
     }
 
     @Subscribe
@@ -49,6 +53,17 @@ public class SlumberListener {
         if (addon.labyAPI().minecraft().isIngame()) addon.readBalance();
         addon.updateGoals();
         addon.recordTick();
+    }
+
+    @Subscribe
+    public void onInteract(ClientPlayerInteractEvent event) { addon.recordInteract(event.type().name()); }
+
+    @Subscribe
+    public void onMenuClick(ContainerSlotClickEvent event) { addon.recordMenuClick(event); }
+
+    @Subscribe
+    public void onContainerRender(ContainerScreenRenderEvent event) {
+        if (addon.active()) addon.markers().renderMinionStatus(event);
     }
 
     @Subscribe

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.labymod.api.event.client.gui.screen.ContainerSlotClickEvent;
 import net.labymod.api.Constants;
 import net.labymod.api.addon.LabyAddon;
 import net.labymod.api.client.component.Component;
@@ -30,6 +31,7 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
     private boolean glowRegistered;
     private String boon = "";
     private boolean minionFilled = true; // unbekannt gilt als voll, das Menue oder Einsammeln korrigiert es
+    private List<String> questNpcs = List.of();
     private GameReader reader;
     private Store store;
     private Icon icon;
@@ -46,13 +48,15 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         soundDir = new File(dir, "sounds");
         if (!soundDir.isDirectory() && !soundDir.mkdirs()) logger().warn("Sound-Ordner fehlt: " + soundDir);
         store = new Store(dir, labyAPI().minecraft().sessionAccessor().getSession().getUsername());
-        recorder = new HotelRecorder(labyAPI().minecraft(), new File(dir, "aufnahme.txt"));
+        recorder = new HotelRecorder(labyAPI().minecraft(), dir);
         try {
             store.load(tracker);
             history.load(store.historyFile);
             Properties hotel = store.loadHotel();
             boon = hotel.getProperty("total", "");
             minionFilled = Boolean.parseBoolean(hotel.getProperty("minion", "true"));
+            String quests = hotel.getProperty("quests", "");
+            if (!quests.isEmpty()) questNpcs = List.of(quests.split("\\|"));
         } catch (IOException | NumberFormatException e) {
             logger().error("Gespeicherter Kontostand ist nicht lesbar", e);
         }
@@ -214,6 +218,12 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         record(() -> recorder.chat(text));
     }
 
+    void recordInteract(String type) { record(() -> recorder.interact(type)); }
+
+    void recordMenuClick(ContainerSlotClickEvent event) { record(() -> recorder.menuClick(event)); }
+
+    void recordWorldChange() { record(recorder::worldChanged); }
+
     void recordTick() { record(recorder::tick); }
 
     private interface Recording { void run() throws IOException; }
@@ -252,9 +262,17 @@ public class SlumberAddon extends LabyAddon<SlumberConfig> {
         saveHotel();
     }
 
+    List<String> questNpcs() { return questNpcs; }
+
+    void setQuestNpcs(List<String> npcs) {
+        if (npcs.equals(questNpcs)) return;
+        questNpcs = List.copyOf(npcs);
+        saveHotel();
+    }
+
     private void saveHotel() {
         try {
-            store.saveHotel(boon, minionFilled);
+            store.saveHotel(boon, minionFilled, questNpcs);
         } catch (IOException e) {
             logger().error("Hotel-Daten konnten nicht gespeichert werden", e);
         }

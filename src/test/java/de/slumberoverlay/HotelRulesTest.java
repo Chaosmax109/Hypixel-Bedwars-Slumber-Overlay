@@ -39,6 +39,22 @@ public class HotelRulesTest {
         eq(false, HotelRules.minionFilled(List.of(all)));
         eq(null, HotelRules.minionFilled(List.of()));
         eq(true, HotelRules.isMinionMenu("Ender Dust Minion X"));
+        eq("SkyBlock Player: Abholbereit! (Door from the Sky)", HotelRules.minionStatus(true));
+        eq("SkyBlock Player: Nichts abzuholen", HotelRules.minionStatus(false));
+        eq(HotelRules.MINION_DOOR, HotelRules.strip("\u00a7aDoor from the Sky"));
+        eq(true, HotelRules.questChat("\u00a7e[NPC] Wally: Hello!"));
+        eq(true, HotelRules.questChat("Quest Complete: The Door"));
+        eq(true, HotelRules.questChat("You unlocked a new Quest!"));
+        eq(false, HotelRules.questChat("[MVP+] Max: which quest?"));
+        eq(false, HotelRules.questChat("Max [TAG]: which quest?"));
+        eq(false, HotelRules.questChat("Party > [VIP] Max: quest hotel"));
+        eq(false, HotelRules.questChat("From [VIP] Max: quest"));
+        List<String> done = item("\u00a7aCompleted Quests"), quest = item("\u00a7eAppetizers", "\u00a78Slumber Quest", "\u00a7fSpeak with \u00a75Trance\u00a7f and learn how to",
+                "\u00a7fbake your first \u00a76Feastfood\u00a7f.", "\u00a77Speak to Trance to continue this", "\u00a77quest.", "\u00a7e\u00a7lIN PROGRESS", "\u00a7eClick to teleport!");
+        eq(List.of("Trance"), HotelRules.questNpcs(List.of(quest, done)));
+        eq(null, HotelRules.questNpcs(List.of(quest)));
+        eq(List.of(), HotelRules.questNpcs(List.of(item("\u00a7c???", "\u00a78Quest", "\u00a77In their room on the third floor!"), done)));
+        eq(List.of("Hotel Receptionist"), HotelRules.questNpcs(List.of(item("X", "Speak to the Hotel Receptionist to", "continue this quest.", "IN PROGRESS"), done)));
         System.out.println(checks + " Hotel-Pruefungen OK");
     }
 

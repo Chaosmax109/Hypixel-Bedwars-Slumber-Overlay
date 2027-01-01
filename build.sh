@@ -9,7 +9,7 @@ API="$API;$(cygpath -m "$(ls "$LIB"/net/labymod/laby3d-api/*/*.jar | sort -V | t
 rm -rf build && mkdir -p build/classes build/test
 "$JDK/javac" -encoding UTF-8 --release 21 -proc:none -cp "$API" -d build/classes src/main/java/de/slumberoverlay/*.java
 cp -r src/main/resources/* build/classes/
-"$JDK/jar" cf build/SlumberOverlay-3.1.0.jar -C build/classes .
+"$JDK/jar" cf build/SlumberOverlay-3.4.0.jar -C build/classes .
 "$JDK/javac" -encoding UTF-8 -cp build/classes -d build/test src/test/java/de/slumberoverlay/*.java
 "$JDK/java" -cp "build/classes;build/test" de.slumberoverlay.TrackerTest "$@"
 "$JDK/java" -cp "build/classes;build/test" de.slumberoverlay.GameTrackerTest

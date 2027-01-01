@@ -10,8 +10,8 @@ import java.util.regex.Pattern;
 final class HotelRules {
     enum Sign { NONE, TRADE, QUEST }
 
-    static final String INVENTORY = "Slumber Inventory", COSMETICS = "Slumber Cosmetics", BOONS = "Boon Collection",
-            MINION = "Ender Dust Minion", MINION_OWNER = "SkyBlock Player";
+    static final String INVENTORY = "Slumber Inventory", COSMETICS = "Slumber Cosmetics", BOONS = "Boon Collection", QUEST_LOG = "Quest Log",
+            MINION = "Ender Dust Minion", MINION_OWNER = "SkyBlock Player", MINION_DOOR = "Door from the Sky";
     /** So viele Items kostet ein Tausch gegen 50 Tickets. */
     private static final Map<String, Integer> TRADES = Map.ofEntries(
             Map.entry("Bed Sheet", 20), Map.entry("Diamond Essence", 150), Map.entry("Emerald Essence", 35),
@@ -19,8 +19,12 @@ final class HotelRules {
             Map.entry("Iron Essence", 4000), Map.entry("Nether Star", 5), Map.entry("Player Soul", 40),
             Map.entry("Potion Bottle", 5), Map.entry("Shop Spice", 550), Map.entry("Void Husk", 30));
     private static final Pattern AMOUNT = Pattern.compile("^You have: ([0-9,]+)");
+    private static final Pattern PLAYER_CHAT = Pattern.compile("^(?:(?:Party|Guild|Officer|Co-op|Friend) >|From |To |(?!Quest|Objective).{0,40}?\\w{1,16}(?: \\[[^]]*\\])?: )");
+    private static final Pattern QUEST_WORDS = Pattern.compile("(?i)quest|objective|slumber|hotel|obtained|received|unlocked|you (?:found|collected|gave|traded)");
     private static final Pattern COLLECTED = Pattern.compile("^Collected [0-9,]+ .+ from your minion!$");
     private static final Pattern MULTIPLIER = Pattern.compile("^\\+[0-9.,]+% .+");
+
+    private static final Pattern QUEST_NPC = Pattern.compile("(?:Speak|Talk) (?:to|with) (?:the )?((?:(?! to | and |[.!?] ).)+) to continue this quest");
 
     private HotelRules() {}
 
@@ -61,6 +65,17 @@ final class HotelRules {
         return found.isEmpty() ? null : String.join(", ", found);
     }
 
+    /** Nur Texte vom NPC oder Server zu Quests; Nachrichten anderer Spieler nie. */
+    static boolean questChat(String line) {
+        String text = strip(line);
+        if (text.startsWith("[NPC] ")) return true;
+        return !PLAYER_CHAT.matcher(text).find() && QUEST_WORDS.matcher(text).find();
+    }
+
+    static String minionStatus(boolean filled) {
+        return MINION_OWNER + (filled ? ": Abholbereit! (" + MINION_DOOR + ")" : ": Nichts abzuholen");
+    }
+
     static boolean isMinionMenu(String title) { return strip(title).startsWith(MINION); }
 
     static boolean minionEmptied(String chatLine) { return COLLECTED.matcher(strip(chatLine)).matches(); }
@@ -73,6 +88,19 @@ final class HotelRules {
             for (String line : tooltip) if (strip(line).startsWith("Click \"Collect All\" below")) return true;
         }
         return loaded ? false : null;
+    }
+
+    /** Bei wem laufende Quests weitergehen; null, solange das Quest Log noch laedt. */
+    static List<String> questNpcs(List<List<String>> items) {
+        List<String> npcs = new ArrayList<>();
+        boolean loaded = false;
+        for (List<String> tooltip : items) {
+            if (!tooltip.isEmpty() && strip(tooltip.get(0)).equals("Completed Quests")) loaded = true;
+            List<String> lines = tooltip.stream().map(HotelRules::strip).toList();
+            Matcher npc = QUEST_NPC.matcher(String.join(" ", lines)); // der Satz ist umgebrochen
+            if (lines.contains("IN PROGRESS") && npc.find()) npcs.add(npc.group(1));
+        }
+        return loaded ? npcs : null;
     }
 
     static Sign sign(String text) {

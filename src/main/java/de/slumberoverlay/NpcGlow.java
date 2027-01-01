@@ -21,12 +21,19 @@ import org.joml.Matrix4f;
 /** Pulsierender Leuchtrahmen mit schwebendem Diamanten um NPCs. Waende verdecken ihn wie alles andere. */
 final class NpcGlow extends AbstractWorldObject {
     private static final int RENDER_ORDER = 1000;
-    private static final double HALF = 0.5, HEIGHT = 2.05, CORE = 0.02, GLOW = 0.055;
+    private static final double HALF = 0.5, HEIGHT = 2.05, DOOR_HALF = 1.5, DOOR_HEIGHT = 4, DOOR_GEM_Y = 1.8, CORE = 0.02, GLOW = 0.055;
     private static final double GEM_Y = 3.6, GEM_RADIUS = 0.22, GEM_HEIGHT = 0.36;
     private final Supplier<List<Marker>> markers;
 
-    /** Position der Fuesse. */
-    record Marker(double x, double y, double z, int rgb) {}
+    /** Mitte am Boden, halbe Breite, Hoehe und Hoehe des Diamanten. */
+    record Marker(double x, double y, double z, double half, double height, double gemY, int rgb) {
+        static Marker npc(double x, double feet, double z, int rgb) { return new Marker(x, feet, z, HALF, HEIGHT, GEM_Y, rgb); }
+
+        /** Die Tueren im Hotel sind drei Bloecke breit und vier hoch, der Diamant schwebt unter dem Schild. */
+        static Marker door(double x, double floor, double z, int rgb) {
+            return new Marker(x, floor, z, DOOR_HALF, DOOR_HEIGHT, DOOR_GEM_Y, rgb);
+        }
+    }
 
     private NpcGlow(Supplier<List<Marker>> markers) {
         super(new DoubleVector3(0, 0, 0));
@@ -62,29 +69,31 @@ final class NpcGlow extends AbstractWorldObject {
             collector.order(RENDER_ORDER).submitCustomGeometry(stack, material, (matrix, out) -> {
                 Shape shape = new Shape(matrix, out);
                 for (Marker m : snapshot.markers) {
-                    shape.marker(snapshot.x() + m.x(), snapshot.y() + m.y(), snapshot.z() + m.z(), m.rgb(), seconds);
+                    shape.marker(snapshot.x() + m.x(), snapshot.y() + m.y(), snapshot.z() + m.z(), m, seconds);
                 }
             });
         }
     }
 
     private record Shape(Matrix4f matrix, VertexConsumer out) {
-        void marker(double x, double y, double z, int rgb, double seconds) {
+        void marker(double x, double y, double z, Marker m, double seconds) {
+            int rgb = m.rgb();
             double pulse = 0.5 + 0.5 * Math.sin(seconds * 4);
-            frame(x, y, z, CORE, alpha(0.75 + 0.25 * pulse) | rgb);
-            frame(x, y, z, GLOW, alpha(0.15 + 0.3 * pulse) | rgb);
-            gem(x, y + GEM_Y + 0.12 * Math.sin(seconds * 2.5), z, seconds * 1.8, rgb);
+            frame(x, y, z, m, CORE, alpha(0.75 + 0.25 * pulse) | rgb);
+            frame(x, y, z, m, GLOW, alpha(0.15 + 0.3 * pulse) | rgb);
+            gem(x, y + m.gemY() + 0.12 * Math.sin(seconds * 2.5), z, seconds * 1.8, rgb);
         }
 
         private static int alpha(double value) { return (int) (value * 255) << 24; }
 
         /** Die zwoelf Kanten des Rahmens als duenne Balken. */
-        private void frame(double x, double y, double z, double t, int argb) {
+        private void frame(double x, double y, double z, Marker m, double t, int argb) {
+            double half = m.half(), top = y + m.height();
             for (int a = -1; a <= 1; a += 2) {
                 for (int b = -1; b <= 1; b += 2) {
-                    double px = x + a * HALF, pz = z + b * HALF, py = b < 0 ? y + 0.03 : y + HEIGHT;
-                    box(px - t, y, pz - t, px + t, y + HEIGHT, pz + t, argb);
-                    box(x - HALF, py - t, z + a * HALF - t, x + HALF, py + t, z + a * HALF + t, argb);
+                    double px = x + a * half, pz = z + b * HALF, py = b < 0 ? y + 0.03 : top;
+                    box(px - t, y, pz - t, px + t, top, pz + t, argb);
+                    box(x - half, py - t, z + a * HALF - t, x + half, py + t, z + a * HALF + t, argb);
                     box(px - t, py - t, z - HALF, px + t, py + t, z + HALF, argb);
                 }
             }
